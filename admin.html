@@ -588,8 +588,9 @@
       adminScreen.style.display = 'flex';
       loadDashboard();
       
-      // Real-time listener
-      db.ref().on('value', () => loadDashboard());
+      // Real-time listeners on specific nodes (avoids root permission issues)
+      db.ref('analytics').on('value', () => loadDashboard());
+      db.ref('visitors').on('value', () => loadDashboard());
     }
 
     function logout() {
@@ -613,10 +614,12 @@
     }
 
     function loadDashboard() {
-      db.ref().once('value', (snapshot) => {
-        const data = snapshot.val() || {};
-        const analytics = data.analytics || {};
-        const visitorsObj = data.visitors || {};
+      Promise.all([
+        db.ref('analytics').once('value'),
+        db.ref('visitors').once('value')
+      ]).then(([analyticsSnap, visitorsSnap]) => {
+        const analytics = analyticsSnap.val() || {};
+        const visitorsObj = visitorsSnap.val() || {};
 
         const visitorsList = Object.values(visitorsObj);
         const totalVisitorsCount = analytics.totalVisitors || visitorsList.length || 0;

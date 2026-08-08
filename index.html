@@ -588,8 +588,16 @@
     function openPortal(url, name) {
       if (name) trackClick(name);
       overlay.classList.add('active');
+      
+      // Synchronously open blank window to bypass mobile popup blockers
+      const win = window.open('about:blank', '_blank');
+      
       setTimeout(() => {
-        window.open(url, '_blank');
+        if (win) {
+          win.location.href = url;
+        } else {
+          window.location.href = url;
+        }
         overlay.classList.remove('active');
       }, 2000);
     }
