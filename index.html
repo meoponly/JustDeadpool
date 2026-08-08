@@ -452,18 +452,19 @@
   </div>
 
   <script>
+    // Custom configured layout order by user
     const portals = [
       { name: "PW Thor", domain: "pwthor.live", url: "https://pwthor.live/", logo: "https://www.google.com/s2/favicons?domain=pwthor.live&sz=128" },
       { name: "Study Rays", domain: "studyrays.cc", url: "https://studyrays.cc/", logo: "https://files.catbox.moe/2i70nr.png", needsVerification: true },
       { name: "Study Stark", domain: "studystark.in", url: "https://studystark.in/", logo: "https://studystark.in/logo.png" },
-      { name: "Delta Study", domain: "deltastudy.site", url: "https://deltastudy.site/", logo: "https://www.google.com/s2/favicons?domain=deltastudy.site&sz=128" },
       { name: "Ved Study", domain: "vedstudy.com", url: "http://vedstudy.com/", logo: "https://www.google.com/s2/favicons?domain=vedstudy.com&sz=128", needsVerification: true },
-      { name: "Rare Study", domain: "rarestudy.in", url: "https://rarestudy.in/", logo: "https://files.catbox.moe/sso18v.jpg", needsVerification: true },
-      { name: "Study Panda", domain: "studypanda.site", url: "http://studypanda.site/", logo: "https://www.google.com/s2/favicons?domain=studypanda.site&sz=128" },
       { name: "PW 4 Free", domain: "pw4free.in", url: "https://pw4free.in/", logo: "https://www.google.com/s2/favicons?domain=pw4free.in&sz=128" },
       { name: "PW Jarvis", domain: "pwjarvis.com", url: "https://www.pwjarvis.com/", logo: "https://www.google.com/s2/favicons?domain=pwjarvis.com&sz=128" },
+      { name: "Study Panda", domain: "studypanda.site", url: "http://studypanda.site/", logo: "https://www.google.com/s2/favicons?domain=studypanda.site&sz=128" },
+      { name: "Rare Study", domain: "rarestudy.in", url: "https://rarestudy.in/", logo: "https://files.catbox.moe/sso18v.jpg", needsVerification: true },
+      { name: "Fake Ratna", domain: "studyratna.cc", url: "https://studyratna.cc/", logo: "https://files.catbox.moe/tl1on1.jpg", needsVerification: true },
       { name: "AS Multiverse", domain: "asmultiverse.in", url: "https://asmultiverse.in/", logo: "https://asmultiverse.in/favicon.ico", needsVerification: true },
-      { name: "Fake Ratna", domain: "studyratna.cc", url: "https://studyratna.cc/", logo: "https://files.catbox.moe/tl1on1.jpg", needsVerification: true }
+      { name: "Delta Study", domain: "deltastudy.site", url: "https://deltastudy.site/", logo: "https://www.google.com/s2/favicons?domain=deltastudy.site&sz=128" }
     ];
 
     // More Apps (Sub-apps List)
@@ -540,7 +541,7 @@
         grid.appendChild(card);
       });
 
-      // Render Container Style 1: "MORE APPS" Card (Subtle Red Glass Tint & Soft Glow)
+      // Render MORE APPS Card (Subtle Red Glass Tint & Soft Glow)
       const moreCard = document.createElement('div');
       moreCard.className = 'card more-apps-card';
       moreCard.onclick = (e) => {
