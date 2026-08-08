@@ -198,9 +198,19 @@
       flex-shrink: 0;
     }
 
-    /* Design 9: Micro 2x3 Favicon Sub-Grid Card & Side Flyout */
+    /* Unboxed / Container-less MORE APPS Element */
     .more-apps-card {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 16px 12px;
+      border-radius: var(--radius);
       position: relative;
+    }
+
+    .more-apps-card:hover {
+      background: rgba(229, 9, 20, 0.08) !important;
+      transform: translateY(-2px);
     }
 
     .more-apps-card:hover {
@@ -527,7 +537,7 @@
         grid.appendChild(card);
       });
 
-      // Render Design 9: "MORE APPS" Card with Micro 2x3 Favicon Sub-Grid
+      // Render Unboxed "MORE APPS" Element
       const moreCard = document.createElement('div');
       moreCard.className = 'card more-apps-card';
       moreCard.onclick = (e) => {
