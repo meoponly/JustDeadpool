@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deadpool Blacksite — Study Portals</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png">
+
+  <!-- Preload Assets for Instant Rendering -->
+  <link rel="preload" as="image" href="intro.png">
+  <link rel="preload" as="image" href="deadpool.png">
+  <link rel="preload" as="image" href="load.png">
+  <link rel="preload" as="image" href="https://files.catbox.moe/2i70nr.png">
+  <link rel="preload" as="image" href="https://studystark.in/logo.png">
+  <link rel="preload" as="image" href="https://files.catbox.moe/sso18v.jpg">
+  <link rel="preload" as="image" href="https://asmultiverse.in/favicon.ico">
+  <link rel="preload" as="image" href="https://files.catbox.moe/tl1on1.jpg">
+  <link rel="preconnect" href="https://www.google.com">
+
+  <!-- Google Fonts: Inter & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #0c0d10;
+      --card-bg: #13141a;
+      --card-hover: #191b22;
+      --border: #222430;
+      --border-hover: #e50914;
+      --accent-red: #e50914;
+      --text: #f3f4f6;
+      --text-muted: #808797;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 40px 20px 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    /* Minimalist Header */
+    header {
+      margin-bottom: 36px;
+    }
+
+    .brand-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-left: 10px;
+      padding-right: 10px;
+    }
+
+    .brand-logo {
+      height: 125px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+      margin-bottom: -2px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .tag-line {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(0.85rem, 2vw, 1.1rem);
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .tag-line .star-icon {
+      width: 0.78em;
+      height: 0.78em;
+      display: inline-block;
+      vertical-align: middle;
+      stroke: currentColor;
+      fill: none;
+      margin: 0;
+    }
+
+    .header-divider {
+      width: 100%;
+      height: 2px;
+      background-color: #2a2d3d;
+    }
+
+    /* Grid Layout */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    /* Clean Card Link */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: var(--border-hover);
+      background-color: var(--card-hover);
+      transform: translateY(-2px);
+    }
+
+    .card img {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #1c1e28;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      flex-shrink: 0;
+    }
+
+    .card-info {
+      overflow: hidden;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card-info h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 3px;
+    }
+
+    .card-info span {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Two-line Ultra-Compact Verification Badge */
+    .badge-verify {
+      font-size: 0.52rem;
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: 0.2px;
+      text-transform: uppercase;
+      text-align: center;
+      color: #f59e0b;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      padding: 2px 5px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 40px;
+      text-align: center;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    footer p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
+
+    footer .author {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    /* Perfectly Centered Intro Screen */
+    .site-intro {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #0c0d10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+
+    .site-intro.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-content {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .intro-img {
+      max-width: 420px;
+      max-height: 420px;
+      width: 80vw;
+      height: auto;
+      object-fit: contain;
+      margin: auto;
+      display: block;
+    }
+
+    /* Card Click Loading Overlay */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(12, 13, 16, 0.94);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .loading-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .loader-content {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      animation: pulseLoader 1.4s infinite ease-in-out;
+    }
+
+    .loader-img {
+      max-width: 280px;
+      max-height: 280px;
+      object-fit: contain;
+    }
+
+    @keyframes pulseLoader {
+      0%, 100% { transform: scale(0.96); opacity: 0.85; }
+      50% { transform: scale(1.04); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Initial Site Intro Loading Screen -->
+  <div id="site-intro" class="site-intro">
+    <div class="intro-content">
+      <img src="intro.png" alt="Loading..." class="intro-img" loading="eager" decoding="async">
+    </div>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="brand-container">
+        <img src="deadpool.png" alt="Deadpool" class="brand-logo" width="125" height="125" loading="eager" decoding="async">
+        <span class="tag-line">-- NO MORE BAK<svg class="star-icon" viewBox="0 0 24 24"><line x1="12" y1="12" x2="12" y2="3.5" stroke-width="3.5" stroke-linecap="round"/><line x1="12" y1="12" x2="20.08" y2="9.37" stroke-width="3.5" stroke-linecap="round"/><line x1="12" y1="12" x2="16.99" y2="18.88" stroke-width="3.5" stroke-linecap="round"/><line x1="12" y1="12" x2="7.01" y2="18.88" stroke-width="3.5" stroke-linecap="round"/><line x1="12" y1="12" x2="3.92" y2="9.37" stroke-width="3.5" stroke-linecap="round"/></svg>HODI</span>
+      </div>
+      <div class="header-divider"></div>
+    </header>
+
+    <div class="grid" id="portal-grid"></div>
+
+    <footer>
+      <p>developed by <span class="author">meoponly</span></p>
+    </footer>
+  </div>
+
+  <!-- Card Click Loading Overlay -->
+  <div id="loading-overlay" class="loading-overlay">
+    <div class="loader-content">
+      <img src="load.png" alt="Loading..." class="loader-img" width="280" height="280" loading="eager" decoding="async">
+    </div>
+  </div>
+
+  <script>
+    const portals = [
+      { name: "PW Thor", domain: "pwthor.live", url: "https://pwthor.live/study/batches", logo: "https://www.google.com/s2/favicons?domain=pwthor.live&sz=128" },
+      { name: "Study Rays", domain: "studyrays.cc", url: "https://studyrays.cc/", logo: "https://files.catbox.moe/2i70nr.png", needsVerification: true },
+      { name: "Study Stark", domain: "studystark.in", url: "https://studystark.in/", logo: "https://studystark.in/logo.png" },
+      { name: "Delta Study", domain: "deltastudy.site", url: "https://deltastudy.site/study-v2", logo: "https://www.google.com/s2/favicons?domain=deltastudy.site&sz=128" },
+      { name: "Ved Study", domain: "vedstudy.com", url: "http://vedstudy.com/", logo: "https://www.google.com/s2/favicons?domain=vedstudy.com&sz=128", needsVerification: true },
+      { name: "Rare Study", domain: "rarestudy.in", url: "https://rarestudy.in/", logo: "https://files.catbox.moe/sso18v.jpg", needsVerification: true },
+      { name: "Study Panda", domain: "studypanda.site", url: "http://studypanda.site/", logo: "https://www.google.com/s2/favicons?domain=studypanda.site&sz=128" },
+      { name: "PW 4 Free", domain: "pw4free.in", url: "https://pw4free.in/", logo: "https://www.google.com/s2/favicons?domain=pw4free.in&sz=128" },
+      { name: "PW Jarvis", domain: "pwjarvis.com", url: "https://www.pwjarvis.com/", logo: "https://www.google.com/s2/favicons?domain=pwjarvis.com&sz=128" },
+      { name: "AS Multiverse", domain: "asmultiverse.in", url: "https://asmultiverse.in/", logo: "https://asmultiverse.in/favicon.ico", needsVerification: true },
+      { name: "Fake Ratna", domain: "studyratna.cc", url: "https://studyratna.cc/", logo: "https://files.catbox.moe/tl1on1.jpg", needsVerification: true }
+    ];
+
+    // Array of all site images to preload before intro fades out
+    const allImagesToPreload = [
+      'deadpool.png',
+      'load.png',
+      'favicon.png',
+      ...portals.map(p => p.logo)
+    ];
+
+    function preloadImages(urls) {
+      return Promise.all(urls.map(url => {
+        return new Promise(resolve => {
+          const img = new Image();
+          img.onload = resolve;
+          img.onerror = resolve; // Resolve even on error so website doesn't get stuck
+          img.src = url;
+        });
+      }));
+    }
+
+    // Wait until ALL images are fully loaded and cached in browser memory
+    window.addEventListener('DOMContentLoaded', () => {
+      const siteIntro = document.getElementById('site-intro');
+      const minTimePromise = new Promise(resolve => setTimeout(resolve, 800)); // Minimum 800ms smooth feel
+      const imagesLoadedPromise = preloadImages(allImagesToPreload);
+
+      Promise.all([imagesLoadedPromise, minTimePromise]).then(() => {
+        siteIntro.classList.add('fade-out');
+      });
+    });
+
+    const overlay = document.getElementById('loading-overlay');
+
+    function openPortal(url) {
+      overlay.classList.add('active');
+      setTimeout(() => {
+        window.open(url, '_blank');
+        overlay.classList.remove('active');
+      }, 2000);
+    }
+
+    function render() {
+      const grid = document.getElementById('portal-grid');
+      grid.innerHTML = '';
+
+      portals.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.onclick = () => openPortal(p.url);
+
+        const verifyTag = p.needsVerification ? `<span class="badge-verify">Verification<br>Needed</span>` : '';
+
+        card.innerHTML = `
+          <img src="${p.logo}" alt="${p.name}" width="52" height="52" loading="eager" decoding="async" onerror="this.src='https://www.google.com/s2/favicons?domain=${p.domain}&sz=128'">
+          <div class="card-info">
+            <h3>${p.name}</h3>
+            <span>${p.domain}</span>
+          </div>
+          ${verifyTag}
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
