@@ -198,19 +198,22 @@
       flex-shrink: 0;
     }
 
-    /* Unboxed / Container-less MORE APPS Element */
+    /* Style 1: Subtle Red Glass Glow Container for MORE APPS */
     .more-apps-card {
-      background: transparent !important;
-      border: none !important;
-      box-shadow: none !important;
-      padding: 16px 12px;
+      background: rgba(229, 9, 20, 0.08) !important;
+      border: 1px solid rgba(229, 9, 20, 0.35) !important;
       border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: 0 0 15px rgba(229, 9, 20, 0.08);
       position: relative;
+      transition: all 0.2s ease;
     }
 
     .more-apps-card:hover {
-      background: rgba(229, 9, 20, 0.08) !important;
+      border-color: var(--accent-red) !important;
+      background: rgba(229, 9, 20, 0.14) !important;
       transform: translateY(-2px);
+      box-shadow: 0 0 20px rgba(229, 9, 20, 0.18);
     }
 
     .more-apps-card:hover {
@@ -537,7 +540,7 @@
         grid.appendChild(card);
       });
 
-      // Render Unboxed "MORE APPS" Element
+      // Render Container Style 1: "MORE APPS" Card (Subtle Red Glass Tint & Soft Glow)
       const moreCard = document.createElement('div');
       moreCard.className = 'card more-apps-card';
       moreCard.onclick = (e) => {
