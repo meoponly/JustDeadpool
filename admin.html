@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deadpool Blacksite — Admin</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #0c0d10;
+      --card-bg: #13141a;
+      --border: #222430;
+      --accent-red: #e50914;
+      --text: #f3f4f6;
+      --text-muted: #808797;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Password Gate ── */
+    #auth-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      padding: 20px;
+      width: 100%;
+      max-width: 380px;
+    }
+
+    .auth-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 1px;
+      text-align: center;
+    }
+
+    .auth-logo span {
+      color: var(--accent-red);
+    }
+
+    .auth-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 32px 28px;
+      width: 100%;
+    }
+
+    .auth-box label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      background: #0f1016;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 46px 13px 16px;
+      color: #fff;
+      font-size: 1rem;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: border-color 0.2s ease;
+      letter-spacing: 2px;
+    }
+
+    .input-wrap input:focus {
+      border-color: rgba(229, 9, 20, 0.6);
+    }
+
+    .input-wrap input.error {
+      border-color: var(--accent-red);
+      animation: shake 0.3s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .toggle-pw {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 0;
+    }
+
+    .toggle-pw:hover { color: #fff; }
+
+    .error-msg {
+      font-size: 0.8rem;
+      color: var(--accent-red);
+      margin-top: 8px;
+      min-height: 18px;
+      font-weight: 500;
+    }
+
+    .auth-btn {
+      margin-top: 20px;
+      width: 100%;
+      background: var(--accent-red);
+      border: none;
+      border-radius: 10px;
+      padding: 13px;
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-family: 'Space Grotesk', sans-serif;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .auth-btn:hover { background: #ff1e27; transform: translateY(-1px); }
+    .auth-btn:active { transform: translateY(0); }
+
+    /* ── Admin Panel ── */
+    #admin-screen {
+      display: none;
+      width: 100%;
+      min-height: 100vh;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+    }
+
+    .admin-topbar {
+      width: 100%;
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .admin-topbar-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .admin-topbar-title span { color: var(--accent-red); }
+
+    .logout-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-muted);
+      padding: 6px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .logout-btn:hover { border-color: var(--accent-red); color: #fff; }
+
+    .admin-content {
+      flex: 1;
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 60px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .admin-empty-icon {
+      font-size: 4rem;
+      margin-bottom: 16px;
+    }
+
+    .admin-empty-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .admin-empty-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Password Gate ── -->
+  <div id="auth-screen">
+    <div class="auth-logo">DEADPOOL <span>BLACKSITE</span><br><small style="font-size:0.85rem; color:var(--text-muted); font-weight:500;">Admin Access</small></div>
+
+    <div class="auth-box">
+      <label for="pw-input">Access Passphrase</label>
+      <div class="input-wrap">
+        <input type="password" id="pw-input" placeholder="Enter passphrase" autocomplete="off" onkeydown="if(event.key==='Enter') attemptLogin()">
+        <button class="toggle-pw" onclick="toggleVisibility()" tabindex="-1">👁</button>
+      </div>
+      <div class="error-msg" id="error-msg"></div>
+      <button class="auth-btn" onclick="attemptLogin()">ENTER BLACKSITE</button>
+    </div>
+  </div>
+
+  <!-- ── Admin Panel ── -->
+  <div id="admin-screen">
+    <div class="admin-topbar">
+      <div class="admin-topbar-title">DEADPOOL <span>BLACKSITE</span> — Admin</div>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+    <div class="admin-content">
+      <div class="admin-empty-icon">⚔️</div>
+      <div class="admin-empty-title">Admin Panel</div>
+      <div class="admin-empty-desc">Coming soon. This is your command centre.</div>
+    </div>
+  </div>
+
+  <script>
+    const PASSWORD = 'meoponly';
+    const LS_KEY = 'dp_admin_auth';
+
+    // Check if already authenticated
+    (function() {
+      if (localStorage.getItem(LS_KEY) === 'true') {
+        showAdmin();
+      }
+    })();
+
+    function attemptLogin() {
+      const input = document.getElementById('pw-input');
+      const errorMsg = document.getElementById('error-msg');
+
+      if (input.value === PASSWORD) {
+        localStorage.setItem(LS_KEY, 'true');
+        errorMsg.textContent = '';
+        showAdmin();
+      } else {
+        input.classList.add('error');
+        errorMsg.textContent = 'Incorrect passphrase. Try again.';
+        input.value = '';
+        setTimeout(() => input.classList.remove('error'), 600);
+      }
+    }
+
+    function showAdmin() {
+      document.getElementById('auth-screen').style.display = 'none';
+      document.body.style.alignItems = 'flex-start';
+      const adminScreen = document.getElementById('admin-screen');
+      adminScreen.style.display = 'flex';
+    }
+
+    function logout() {
+      localStorage.removeItem(LS_KEY);
+      document.getElementById('admin-screen').style.display = 'none';
+      document.body.style.alignItems = 'center';
+      document.getElementById('auth-screen').style.display = 'flex';
+      document.getElementById('pw-input').value = '';
+      document.getElementById('error-msg').textContent = '';
+    }
+
+    function toggleVisibility() {
+      const input = document.getElementById('pw-input');
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+  </script>
+</body>
+</html>
