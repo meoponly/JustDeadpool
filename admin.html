@@ -3,11 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Deadpool Blacksite — Admin</title>
+  <title>Deadpool Blacksite — Admin Dashboard</title>
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 
   <style>
     :root {
@@ -54,9 +58,7 @@
       text-align: center;
     }
 
-    .auth-logo span {
-      color: var(--accent-red);
-    }
+    .auth-logo span { color: var(--accent-red); }
 
     .auth-box {
       background: var(--card-bg);
@@ -94,9 +96,7 @@
       letter-spacing: 2px;
     }
 
-    .input-wrap input:focus {
-      border-color: rgba(229, 9, 20, 0.6);
-    }
+    .input-wrap input:focus { border-color: rgba(229, 9, 20, 0.6); }
 
     .input-wrap input.error {
       border-color: var(--accent-red);
@@ -149,26 +149,26 @@
     }
 
     .auth-btn:hover { background: #ff1e27; transform: translateY(-1px); }
-    .auth-btn:active { transform: translateY(0); }
 
-    /* ── Admin Panel ── */
+    /* ── Admin Dashboard Panel ── */
     #admin-screen {
       display: none;
       width: 100%;
       min-height: 100vh;
       flex-direction: column;
-      align-items: flex-start;
-      justify-content: flex-start;
     }
 
     .admin-topbar {
       width: 100%;
       background: var(--card-bg);
       border-bottom: 1px solid var(--border);
-      padding: 18px 30px;
+      padding: 16px 30px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
     }
 
     .admin-topbar-title {
@@ -176,54 +176,271 @@
       font-size: 1.15rem;
       font-weight: 700;
       color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
     .admin-topbar-title span { color: var(--accent-red); }
 
-    .logout-btn {
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #10b981;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      padding: 3px 8px;
+      border-radius: 20px;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      background-color: #10b981;
+      border-radius: 50%;
+      animation: blink 1.5s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .admin-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .refresh-btn, .logout-btn {
       background: none;
       border: 1px solid var(--border);
       border-radius: 8px;
       color: var(--text-muted);
-      padding: 6px 14px;
+      padding: 7px 14px;
       font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s ease;
     }
 
+    .refresh-btn:hover { border-color: #4b5563; color: #fff; }
     .logout-btn:hover { border-color: var(--accent-red); color: #fff; }
 
-    .admin-content {
-      flex: 1;
+    .dashboard-container {
+      max-width: 1100px;
       width: 100%;
-      max-width: 980px;
       margin: 0 auto;
-      padding: 60px 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
+      padding: 30px 20px 60px;
     }
 
-    .admin-empty-icon {
-      font-size: 4rem;
-      margin-bottom: 16px;
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 30px;
     }
 
-    .admin-empty-title {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: #fff;
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 3px;
+      height: 100%;
+      background: var(--accent-red);
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
       margin-bottom: 8px;
     }
 
-    .admin-empty-desc {
-      font-size: 0.9rem;
-      color: var(--text-muted);
+    .stat-value {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: #ffffff;
     }
+
+    .stat-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Dashboard Sections */
+    .dashboard-section {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 30px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    /* Platform Clicks Leaderboard */
+    .platform-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .platform-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: #0f1016;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      padding: 12px 16px;
+    }
+
+    .platform-name {
+      font-weight: 600;
+      font-size: 0.92rem;
+      width: 140px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .platform-bar-container {
+      flex: 1;
+      height: 10px;
+      background: #1c1e28;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .platform-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #e50914, #ff4757);
+      border-radius: 5px;
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    .platform-count {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #fff;
+      width: 50px;
+      text-align: right;
+    }
+
+    /* Visitor Table */
+    .table-responsive {
+      overflow-x: auto;
+    }
+
+    .visitor-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.88rem;
+    }
+
+    .visitor-table th {
+      padding: 12px 14px;
+      background: #0f1016;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .visitor-table td {
+      padding: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      color: var(--text);
+    }
+
+    .visitor-table tr:hover td {
+      background: #181a22;
+    }
+
+    .secret-id-badge {
+      font-family: monospace;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #60a5fa;
+      background: rgba(96, 165, 250, 0.1);
+      border: 1px solid rgba(96, 165, 250, 0.25);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .expand-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .expand-btn:hover { color: #fff; border-color: var(--accent-red); }
+
+    .visitor-details-row {
+      display: none;
+      background: #0d0e13;
+    }
+
+    .visitor-details-row.active {
+      display: table-row;
+    }
+
+    .details-box {
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .detail-chip {
+      background: #181a24;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+    }
+
+    .detail-chip strong { color: var(--accent-red); }
   </style>
 </head>
 <body>
@@ -246,21 +463,101 @@
   <!-- ── Admin Panel ── -->
   <div id="admin-screen">
     <div class="admin-topbar">
-      <div class="admin-topbar-title">DEADPOOL <span>BLACKSITE</span> — Admin</div>
-      <button class="logout-btn" onclick="logout()">Logout</button>
+      <div class="admin-topbar-title">
+        DEADPOOL <span>BLACKSITE</span> — Intelligence
+        <span class="live-badge"><span class="live-dot"></span> Live</span>
+      </div>
+      <div class="admin-actions">
+        <button class="refresh-btn" onclick="loadDashboard()">↻ Refresh</button>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+      </div>
     </div>
-    <div class="admin-content">
-      <div class="admin-empty-icon">⚔️</div>
-      <div class="admin-empty-title">Admin Panel</div>
-      <div class="admin-empty-desc">Coming soon. This is your command centre.</div>
+
+    <div class="dashboard-container">
+      
+      <!-- Metric Cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Unique Visitors</div>
+          <div class="stat-value" id="stat-visitors">0</div>
+          <div class="stat-sub">Tracked by Secret ID</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Total Visits</div>
+          <div class="stat-value" id="stat-visits">0</div>
+          <div class="stat-sub">Page load sessions</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Avg Visits / Visitor</div>
+          <div class="stat-value" id="stat-avg-visits">0.0</div>
+          <div class="stat-sub">Frequency of return</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Avg Clicks / Visitor</div>
+          <div class="stat-value" id="stat-avg-clicks">0.0</div>
+          <div class="stat-sub">Platform clicks ratio</div>
+        </div>
+      </div>
+
+      <!-- Platform Clicks Leaderboard -->
+      <div class="dashboard-section">
+        <div class="section-header">
+          <div class="section-title">📊 Platform Clicks Leaderboard</div>
+        </div>
+        <div class="platform-list" id="platform-leaderboard">
+          <div style="color:var(--text-muted); font-size:0.9rem;">Loading platform analytics...</div>
+        </div>
+      </div>
+
+      <!-- Visitor Analysis Table -->
+      <div class="dashboard-section">
+        <div class="section-header">
+          <div class="section-title">🕵️ Visitor Footprints & Secret IDs</div>
+        </div>
+        <div class="table-responsive">
+          <table class="visitor-table">
+            <thead>
+              <tr>
+                <th>Secret Visitor ID</th>
+                <th>First Seen</th>
+                <th>Last Active</th>
+                <th>Visits</th>
+                <th>Clicks</th>
+                <th>Top Platform</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="visitor-table-body">
+              <tr><td colspan="7" style="color:var(--text-muted); text-align:center; padding:20px;">Loading visitor logs...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
     </div>
   </div>
 
   <script>
+    // Firebase Config
+    const firebaseConfig = {
+      apiKey: 'AIzaSyDvyIQNVjXPnVnYQWIcPrr5lrEAKbGr54k',
+      authDomain: 'ewtube-b3413.firebaseapp.com',
+      databaseURL: 'https://ewtube-b3413-default-rtdb.asia-southeast1.firebasedatabase.app',
+      projectId: 'ewtube-b3413',
+      storageBucket: 'ewtube-b3413.firebasestorage.app',
+      messagingSenderId: '67454816410',
+      appId: '1:67454816410:web:27d326bf9668e5c64fcf23'
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
     const PASSWORD = 'meoponly';
     const LS_KEY = 'dp_admin_auth';
 
-    // Check if already authenticated
+    // Auto Login Check
     (function() {
       if (localStorage.getItem(LS_KEY) === 'true') {
         showAdmin();
@@ -273,11 +570,12 @@
 
       if (input.value === PASSWORD) {
         localStorage.setItem(LS_KEY, 'true');
+        localStorage.setItem('dp_is_admin', 'true');
         errorMsg.textContent = '';
         showAdmin();
       } else {
         input.classList.add('error');
-        errorMsg.textContent = 'Incorrect passphrase. Try again.';
+        errorMsg.textContent = 'Incorrect passphrase. Access denied.';
         input.value = '';
         setTimeout(() => input.classList.remove('error'), 600);
       }
@@ -288,6 +586,10 @@
       document.body.style.alignItems = 'flex-start';
       const adminScreen = document.getElementById('admin-screen');
       adminScreen.style.display = 'flex';
+      loadDashboard();
+      
+      // Real-time listener
+      db.ref().on('value', () => loadDashboard());
     }
 
     function logout() {
@@ -302,6 +604,108 @@
     function toggleVisibility() {
       const input = document.getElementById('pw-input');
       input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    function formatDate(isoStr) {
+      if (!isoStr) return 'N/A';
+      const d = new Date(isoStr);
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function loadDashboard() {
+      db.ref().once('value', (snapshot) => {
+        const data = snapshot.val() || {};
+        const analytics = data.analytics || {};
+        const visitorsObj = data.visitors || {};
+
+        const visitorsList = Object.values(visitorsObj);
+        const totalVisitorsCount = analytics.totalVisitors || visitorsList.length || 0;
+        const totalVisitsCount = analytics.totalVisits || 0;
+        const totalClicksCount = analytics.totalClicks || 0;
+
+        // Stat Cards Calculations
+        document.getElementById('stat-visitors').textContent = totalVisitorsCount;
+        document.getElementById('stat-visits').textContent = totalVisitsCount;
+        
+        const avgVisits = totalVisitorsCount > 0 ? (totalVisitsCount / totalVisitorsCount).toFixed(1) : '0.0';
+        document.getElementById('stat-avg-visits').textContent = avgVisits;
+
+        const avgClicks = totalVisitorsCount > 0 ? (totalClicksCount / totalVisitorsCount).toFixed(1) : '0.0';
+        document.getElementById('stat-avg-clicks').textContent = avgClicks;
+
+        // Platform Leaderboard
+        const platformClicks = analytics.platformClicks || {};
+        const platformEntries = Object.entries(platformClicks).sort((a, b) => b[1] - a[1]);
+        
+        const maxClicks = platformEntries.length > 0 ? Math.max(...platformEntries.map(e => e[1])) : 1;
+        const leaderboardEl = document.getElementById('platform-leaderboard');
+
+        if (platformEntries.length === 0) {
+          leaderboardEl.innerHTML = '<div style="color:var(--text-muted); font-size:0.88rem; padding:10px 0;">No platform clicks recorded yet.</div>';
+        } else {
+          leaderboardEl.innerHTML = platformEntries.map(([name, count]) => {
+            const rawName = name.replace(/_/g, '.');
+            const pct = Math.round((count / maxClicks) * 100);
+            return `
+              <div class="platform-item">
+                <div class="platform-name">${rawName}</div>
+                <div class="platform-bar-container">
+                  <div class="platform-bar" style="width: ${pct}%;"></div>
+                </div>
+                <div class="platform-count">${count}</div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Visitor Analysis Table
+        const tableBody = document.getElementById('visitor-table-body');
+        
+        if (visitorsList.length === 0) {
+          tableBody.innerHTML = '<tr><td colspan="7" style="color:var(--text-muted); text-align:center; padding:20px;">No visitors tracked yet.</td></tr>';
+        } else {
+          // Sort visitors by last active
+          visitorsList.sort((a, b) => new Date(b.lastSeen) - new Date(a.lastSeen));
+
+          let tableHTML = '';
+          visitorsList.forEach((v, index) => {
+            const platformClicksObj = v.platformClicks || {};
+            const pEntries = Object.entries(platformClicksObj).sort((a, b) => b[1] - a[1]);
+            const topPlatform = pEntries.length > 0 ? `${pEntries[0][0].replace(/_/g, '.')} (${pEntries[0][1]})` : 'None';
+
+            let breakDownChips = pEntries.map(([pName, pCount]) => `
+              <div class="detail-chip">${pName.replace(/_/g, '.')}: <strong>${pCount} clicks</strong></div>
+            `).join('');
+
+            if (!breakDownChips) breakDownChips = '<div style="color:var(--text-muted); font-size:0.8rem;">No clicks registered for this visitor yet.</div>';
+
+            tableHTML += `
+              <tr>
+                <td><span class="secret-id-badge">${v.secretId || 'N/A'}</span></td>
+                <td>${formatDate(v.firstSeen)}</td>
+                <td>${formatDate(v.lastSeen)}</td>
+                <td><strong>${v.visitCount || 1}</strong></td>
+                <td><strong>${v.totalClicks || 0}</strong></td>
+                <td>${topPlatform}</td>
+                <td><button class="expand-btn" onclick="toggleDetails(${index})">Details ▸</button></td>
+              </tr>
+              <tr id="details-row-${index}" class="visitor-details-row">
+                <td colspan="7">
+                  <div class="details-box">
+                    ${breakDownChips}
+                  </div>
+                </td>
+              </tr>
+            `;
+          });
+          tableBody.innerHTML = tableHTML;
+        }
+      });
+    }
+
+    function toggleDetails(index) {
+      const row = document.getElementById(`details-row-${index}`);
+      row.classList.toggle('active');
     }
   </script>
 </body>

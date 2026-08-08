@@ -451,7 +451,82 @@
     </div>
   </div>
 
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+
   <script>
+    // Firebase Configuration
+    const firebaseConfig = {
+      apiKey: 'AIzaSyDvyIQNVjXPnVnYQWIcPrr5lrEAKbGr54k',
+      authDomain: 'ewtube-b3413.firebaseapp.com',
+      databaseURL: 'https://ewtube-b3413-default-rtdb.asia-southeast1.firebasedatabase.app',
+      projectId: 'ewtube-b3413',
+      storageBucket: 'ewtube-b3413.firebasestorage.app',
+      messagingSenderId: '67454816410',
+      appId: '1:67454816410:web:27d326bf9668e5c64fcf23'
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // Check Admin Exemption (Admins are NEVER tracked)
+    const isAdmin = localStorage.getItem('dp_admin_auth') === 'true' || localStorage.getItem('dp_is_admin') === 'true';
+
+    // Get or Create Unique Secret Visitor ID
+    function getVisitorId() {
+      let id = localStorage.getItem('dp_visitor_id');
+      if (!id) {
+        id = 'DP-' + Math.random().toString(36).substring(2, 7).toUpperCase() + Math.random().toString(36).substring(2, 6).toUpperCase();
+        localStorage.setItem('dp_visitor_id', id);
+      }
+      return id;
+    }
+
+    // Analytics: Record Visit
+    if (!isAdmin) {
+      const visitorId = getVisitorId();
+      const visitorRef = db.ref('visitors/' + visitorId);
+      const now = new Date().toISOString();
+
+      if (!sessionStorage.getItem('dp_visited_session')) {
+        sessionStorage.setItem('dp_visited_session', 'true');
+        visitorRef.once('value', (snapshot) => {
+          const data = snapshot.val();
+          if (!data) {
+            visitorRef.set({
+              secretId: visitorId,
+              firstSeen: now,
+              lastSeen: now,
+              visitCount: 1,
+              totalClicks: 0
+            });
+            db.ref('analytics/totalVisitors').transaction(count => (count || 0) + 1);
+          } else {
+            visitorRef.update({
+              lastSeen: now,
+              visitCount: (data.visitCount || 0) + 1
+            });
+          }
+          db.ref('analytics/totalVisits').transaction(count => (count || 0) + 1);
+        });
+      }
+    }
+
+    // Analytics: Record Click
+    function trackClick(platformName) {
+      if (isAdmin) return;
+      const visitorId = getVisitorId();
+      const safeName = platformName.replace(/[.#$\[\]]/g, '_');
+
+      db.ref('analytics/totalClicks').transaction(c => (c || 0) + 1);
+      db.ref('analytics/platformClicks/' + safeName).transaction(c => (c || 0) + 1);
+
+      const vRef = db.ref('visitors/' + visitorId);
+      vRef.child('totalClicks').transaction(c => (c || 0) + 1);
+      vRef.child('platformClicks/' + safeName).transaction(c => (c || 0) + 1);
+      vRef.child('lastSeen').set(new Date().toISOString());
+    }
+
     // Custom configured layout order by user
     const portals = [
       { name: "PW Thor", domain: "pwthor.live", url: "https://pwthor.live/", logo: "https://www.google.com/s2/favicons?domain=pwthor.live&sz=128" },
@@ -510,7 +585,8 @@
 
     const overlay = document.getElementById('loading-overlay');
 
-    function openPortal(url) {
+    function openPortal(url, name) {
+      if (name) trackClick(name);
       overlay.classList.add('active');
       setTimeout(() => {
         window.open(url, '_blank');
@@ -526,7 +602,7 @@
       portals.forEach(p => {
         const card = document.createElement('div');
         card.className = 'card';
-        card.onclick = () => openPortal(p.url);
+        card.onclick = () => openPortal(p.url, p.name);
 
         const verifyTag = p.needsVerification ? `<span class="badge-verify">Verification<br>Needed</span>` : '';
 
@@ -554,7 +630,7 @@
       moreApps.forEach(sub => {
         subIconsHTML += `<img src="${sub.logo}" alt="${sub.name}" onerror="this.src='https://www.google.com/s2/favicons?domain=${sub.domain}&sz=128'">`;
         subAppsHTML += `
-          <div class="more-app-item" onclick="event.stopPropagation(); openPortal('${sub.url}');">
+          <div class="more-app-item" onclick="event.stopPropagation(); openPortal('${sub.url}', '${sub.name}');">
             <div class="more-app-item-left">
               <img src="${sub.logo}" alt="${sub.name}" class="more-app-icon" onerror="this.src='https://www.google.com/s2/favicons?domain=${sub.domain}&sz=128'">
               <span>${sub.name.toUpperCase()}</span>
