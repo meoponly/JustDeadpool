@@ -673,48 +673,49 @@
       { name: "MTARIIUS", domain: "mtaiirus.site", url: "https://mtaiirus.site/", logo: "https://files.catbox.moe/0o6ew5.jpg" }
     ];
 
-    // Array of all site images to preload before intro fades out
-    const allImagesToPreload = [
+    // Essential images to preload for rapid intro fade out
+    const essentialImages = [
       'deadpool.png',
       'load.png',
-      'favicon.png',
-      ...portals.map(p => p.logo),
-      ...moreApps.map(app => app.logo)
+      'favicon.png'
     ];
 
-    function preloadImages(urls) {
-      let loaded = 0;
-      const total = urls.length;
+    function startFastIntro() {
+      const siteIntro = document.getElementById('site-intro');
       const fill = document.getElementById('intro-progress-fill');
       const percentText = document.getElementById('intro-percent');
 
-      return Promise.all(urls.map(url => {
-        return new Promise(resolve => {
-          const img = new Image();
-          const onFinish = () => {
-            loaded++;
-            const pct = Math.min(100, Math.round((loaded / total) * 100));
-            if (fill) fill.style.width = pct + '%';
-            if (percentText) percentText.textContent = pct + '%';
-            resolve();
-          };
-          img.onload = onFinish;
-          img.onerror = onFinish;
-          img.src = url;
-        });
-      }));
+      let startTime = Date.now();
+      const maxWaitDuration = 600; // Fast 600ms maximum duration
+
+      const progressInterval = setInterval(() => {
+        const elapsed = Date.now() - startTime;
+        const pct = Math.min(100, Math.round((elapsed / maxWaitDuration) * 100));
+        if (fill) fill.style.width = pct + '%';
+        if (percentText) percentText.textContent = pct + '%';
+
+        if (elapsed >= maxWaitDuration) {
+          clearInterval(progressInterval);
+          if (fill) fill.style.width = '100%';
+          if (percentText) percentText.textContent = '100%';
+          setTimeout(() => {
+            if (siteIntro) siteIntro.classList.add('fade-out');
+          }, 80);
+        }
+      }, 30);
+
+      // Preload rest of external images silently in background
+      [...portals.map(p => p.logo), ...moreApps.map(app => app.logo)].forEach(url => {
+        const img = new Image();
+        img.src = url;
+      });
     }
 
-    // Wait until ALL images are fully loaded and cached in browser memory
-    window.addEventListener('DOMContentLoaded', () => {
-      const siteIntro = document.getElementById('site-intro');
-      const minTimePromise = new Promise(resolve => setTimeout(resolve, 1000));
-      const imagesLoadedPromise = preloadImages(allImagesToPreload);
-
-      Promise.all([imagesLoadedPromise, minTimePromise]).then(() => {
-        if (siteIntro) siteIntro.classList.add('fade-out');
-      });
-    });
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', startFastIntro);
+    } else {
+      startFastIntro();
+    }
 
     const overlay = document.getElementById('loading-overlay');
 
