@@ -727,6 +727,13 @@
 
     const overlay = document.getElementById('loading-overlay');
 
+    // Reset loading overlay when returning to page via Back button on mobile
+    window.addEventListener('pageshow', (event) => {
+      if (overlay) {
+        overlay.classList.remove('active');
+      }
+    });
+
     function openPortal(url, name) {
       if (name) trackClick(name);
       overlay.classList.add('active');
