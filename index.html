@@ -724,12 +724,8 @@
       overlay.classList.add('active');
       
       setTimeout(() => {
-        const newWin = window.open(url, '_blank');
-        if (!newWin || newWin.closed || typeof newWin.closed === 'undefined') {
-          window.location.href = url;
-        }
-        overlay.classList.remove('active');
-      }, 1200);
+        window.location.href = url;
+      }, 1000);
     }
 
     function render() {
