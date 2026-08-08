@@ -17,6 +17,15 @@
   <link rel="preload" as="image" href="https://files.catbox.moe/sso18v.jpg">
   <link rel="preload" as="image" href="https://asmultiverse.in/favicon.ico">
   <link rel="preload" as="image" href="https://files.catbox.moe/tl1on1.jpg">
+
+  <!-- Sub-Apps Preloads -->
+  <link rel="preload" as="image" href="https://files.catbox.moe/no5ym9.jpg">
+  <link rel="preload" as="image" href="https://i.ibb.co/Xr6bD91N/IMG-20260726-184741-330.jpg">
+  <link rel="preload" as="image" href="https://i.ibb.co/s9QQQZhb/IMG-20260726-185202-057.jpg">
+  <link rel="preload" as="image" href="https://files.catbox.moe/hycy9z.jpg">
+  <link rel="preload" as="image" href="https://pwsphere.vercel.app/favicon.ico">
+  <link rel="preload" as="image" href="https://files.catbox.moe/0o6ew5.jpg">
+
   <link rel="preconnect" href="https://www.google.com">
 
   <!-- Google Fonts: Inter & Space Grotesk -->
@@ -128,6 +137,7 @@
       text-decoration: none;
       color: inherit;
       cursor: pointer;
+      position: relative;
       transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
     }
 
@@ -137,7 +147,7 @@
       transform: translateY(-2px);
     }
 
-    .card img {
+    .card img.main-icon {
       width: 52px;
       height: 52px;
       border-radius: 12px;
@@ -185,6 +195,90 @@
       border: 1px solid rgba(245, 158, 11, 0.25);
       padding: 2px 5px;
       border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    /* Compact Higher-Positioned Side Flyout Menu for "More Apps" */
+    .more-apps-card {
+      position: relative;
+    }
+
+    .more-apps-card:hover {
+      z-index: 100;
+    }
+
+    .more-apps-menu {
+      position: absolute;
+      bottom: -15px;
+      left: calc(100% + 10px);
+      width: 228px;
+      background: #111218;
+      border: 1px solid #333646;
+      border-radius: 14px;
+      padding: 8px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(-10px);
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.85);
+      z-index: 300;
+    }
+
+    .more-apps-card:hover .more-apps-menu,
+    .more-apps-card.active .more-apps-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0);
+    }
+
+    /* Mobile Fallback */
+    @media (max-width: 680px) {
+      .more-apps-menu {
+        bottom: auto;
+        top: calc(100% + 8px);
+        left: 0;
+        width: 100%;
+        transform: translateY(-6px);
+      }
+      .more-apps-card:hover .more-apps-menu,
+      .more-apps-card.active .more-apps-menu {
+        transform: translateY(0);
+      }
+    }
+
+    .more-app-item {
+      display: flex;
+      align-items: center;
+      padding: 9px 11px;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      border-radius: 8px;
+      transition: background 0.2s ease, transform 0.15s ease;
+      cursor: pointer;
+    }
+
+    .more-app-item:hover {
+      background: var(--accent-red);
+      color: #ffffff;
+      transform: translateX(3px);
+    }
+
+    .more-app-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .more-app-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: #1c1e28;
       flex-shrink: 0;
     }
 
@@ -324,10 +418,10 @@
 
   <script>
     const portals = [
-      { name: "PW Thor", domain: "pwthor.live", url: "https://pwthor.live/study/batches", logo: "https://www.google.com/s2/favicons?domain=pwthor.live&sz=128" },
+      { name: "PW Thor", domain: "pwthor.live", url: "https://pwthor.live/", logo: "https://www.google.com/s2/favicons?domain=pwthor.live&sz=128" },
       { name: "Study Rays", domain: "studyrays.cc", url: "https://studyrays.cc/", logo: "https://files.catbox.moe/2i70nr.png", needsVerification: true },
       { name: "Study Stark", domain: "studystark.in", url: "https://studystark.in/", logo: "https://studystark.in/logo.png" },
-      { name: "Delta Study", domain: "deltastudy.site", url: "https://deltastudy.site/study-v2", logo: "https://www.google.com/s2/favicons?domain=deltastudy.site&sz=128" },
+      { name: "Delta Study", domain: "deltastudy.site", url: "https://deltastudy.site/", logo: "https://www.google.com/s2/favicons?domain=deltastudy.site&sz=128" },
       { name: "Ved Study", domain: "vedstudy.com", url: "http://vedstudy.com/", logo: "https://www.google.com/s2/favicons?domain=vedstudy.com&sz=128", needsVerification: true },
       { name: "Rare Study", domain: "rarestudy.in", url: "https://rarestudy.in/", logo: "https://files.catbox.moe/sso18v.jpg", needsVerification: true },
       { name: "Study Panda", domain: "studypanda.site", url: "http://studypanda.site/", logo: "https://www.google.com/s2/favicons?domain=studypanda.site&sz=128" },
@@ -337,12 +431,23 @@
       { name: "Fake Ratna", domain: "studyratna.cc", url: "https://studyratna.cc/", logo: "https://files.catbox.moe/tl1on1.jpg", needsVerification: true }
     ];
 
+    // More Apps (Sub-apps List)
+    const moreApps = [
+      { name: "StudySpark", domain: "thestudyspark.site", url: "https://thestudyspark.site/", logo: "https://files.catbox.moe/no5ym9.jpg" },
+      { name: "Prime Study", domain: "primestudy.site", url: "https://primestudy.site", logo: "https://i.ibb.co/Xr6bD91N/IMG-20260726-184741-330.jpg" },
+      { name: "Study Bee", domain: "studybeepro.site", url: "https://studybeepro.site/", logo: "https://i.ibb.co/s9QQQZhb/IMG-20260726-185202-057.jpg" },
+      { name: "Study Parcham", domain: "pw.studyparcham.in", url: "https://pw.studyparcham.in/", logo: "https://files.catbox.moe/hycy9z.jpg" },
+      { name: "PW Sphere", domain: "pwsphere.vercel.app", url: "https://pwsphere.vercel.app/", logo: "https://pwsphere.vercel.app/favicon.ico" },
+      { name: "MTARIIUS", domain: "mtaiirus.site", url: "https://mtaiirus.site/", logo: "https://files.catbox.moe/0o6ew5.jpg" }
+    ];
+
     // Array of all site images to preload before intro fades out
     const allImagesToPreload = [
       'deadpool.png',
       'load.png',
       'favicon.png',
-      ...portals.map(p => p.logo)
+      ...portals.map(p => p.logo),
+      ...moreApps.map(app => app.logo)
     ];
 
     function preloadImages(urls) {
@@ -350,7 +455,7 @@
         return new Promise(resolve => {
           const img = new Image();
           img.onload = resolve;
-          img.onerror = resolve; // Resolve even on error so website doesn't get stuck
+          img.onerror = resolve;
           img.src = url;
         });
       }));
@@ -359,7 +464,7 @@
     // Wait until ALL images are fully loaded and cached in browser memory
     window.addEventListener('DOMContentLoaded', () => {
       const siteIntro = document.getElementById('site-intro');
-      const minTimePromise = new Promise(resolve => setTimeout(resolve, 800)); // Minimum 800ms smooth feel
+      const minTimePromise = new Promise(resolve => setTimeout(resolve, 800));
       const imagesLoadedPromise = preloadImages(allImagesToPreload);
 
       Promise.all([imagesLoadedPromise, minTimePromise]).then(() => {
@@ -381,6 +486,7 @@
       const grid = document.getElementById('portal-grid');
       grid.innerHTML = '';
 
+      // Render main portal cards
       portals.forEach(p => {
         const card = document.createElement('div');
         card.className = 'card';
@@ -389,7 +495,7 @@
         const verifyTag = p.needsVerification ? `<span class="badge-verify">Verification<br>Needed</span>` : '';
 
         card.innerHTML = `
-          <img src="${p.logo}" alt="${p.name}" width="52" height="52" loading="eager" decoding="async" onerror="this.src='https://www.google.com/s2/favicons?domain=${p.domain}&sz=128'">
+          <img src="${p.logo}" alt="${p.name}" class="main-icon" width="52" height="52" loading="eager" decoding="async" onerror="this.src='https://www.google.com/s2/favicons?domain=${p.domain}&sz=128'">
           <div class="card-info">
             <h3>${p.name}</h3>
             <span>${p.domain}</span>
@@ -398,7 +504,47 @@
         `;
         grid.appendChild(card);
       });
+
+      // Render "MORE APPS" Card with High-Positioned Compact Flyout Menu
+      const moreCard = document.createElement('div');
+      moreCard.className = 'card more-apps-card';
+      moreCard.onclick = (e) => {
+        e.stopPropagation();
+        moreCard.classList.toggle('active');
+      };
+
+      let subAppsHTML = '';
+      moreApps.forEach(sub => {
+        subAppsHTML += `
+          <div class="more-app-item" onclick="event.stopPropagation(); openPortal('${sub.url}');">
+            <div class="more-app-item-left">
+              <img src="${sub.logo}" alt="${sub.name}" class="more-app-icon" onerror="this.src='https://www.google.com/s2/favicons?domain=${sub.domain}&sz=128'">
+              <span>${sub.name.toUpperCase()}</span>
+            </div>
+          </div>
+        `;
+      });
+
+      moreCard.innerHTML = `
+        <div style="font-size: 1.6rem; display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; background: rgba(229, 9, 20, 0.12); border: 1px solid var(--border-hover); border-radius: 12px; flex-shrink: 0; color: var(--accent-red);">
+          ⚔️
+        </div>
+        <div class="card-info">
+          <h3>MORE APPS</h3>
+          <span>6 Additional Portals ▸</span>
+        </div>
+        <div class="more-apps-menu">
+          ${subAppsHTML}
+        </div>
+      `;
+
+      grid.appendChild(moreCard);
     }
+
+    // Close dropdown menu when clicking outside
+    document.addEventListener('click', () => {
+      document.querySelectorAll('.more-apps-card').forEach(card => card.classList.remove('active'));
+    });
 
     render();
   </script>
