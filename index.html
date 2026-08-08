@@ -60,11 +60,13 @@
       padding: 40px 20px 16px;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
 
     .container {
       max-width: 980px;
       margin: 0 auto;
+      width: 100%;
     }
 
     /* Minimalist Header */
@@ -88,18 +90,20 @@
       margin-bottom: -2px;
       position: relative;
       z-index: 2;
+      transition: height 0.2s ease;
     }
 
     .tag-line {
       font-family: 'Space Grotesk', sans-serif;
-      font-size: clamp(0.85rem, 2vw, 1.1rem);
+      font-size: clamp(0.75rem, 2vw, 1.1rem);
       font-weight: 700;
-      letter-spacing: 1px;
+      letter-spacing: 0.8px;
       text-transform: uppercase;
       color: var(--text-muted);
       margin-bottom: 6px;
       display: inline-flex;
       align-items: center;
+      white-space: nowrap;
     }
 
     .tag-line .star-icon {
@@ -121,7 +125,7 @@
     /* Grid Layout */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
       gap: 20px;
     }
 
@@ -214,9 +218,6 @@
       background: rgba(229, 9, 20, 0.14) !important;
       transform: translateY(-2px);
       box-shadow: 0 0 20px rgba(229, 9, 20, 0.18);
-    }
-
-    .more-apps-card:hover {
       z-index: 100;
     }
 
@@ -266,15 +267,74 @@
       transform: translateX(0);
     }
 
-    /* Mobile Fallback */
-    @media (max-width: 680px) {
+    /* Mobile Responsive Polish */
+    @media (max-width: 640px) {
+      body {
+        padding: 24px 14px 20px;
+      }
+
+      header {
+        margin-bottom: 24px;
+      }
+
+      .brand-container {
+        padding-left: 4px;
+        padding-right: 4px;
+      }
+
+      .brand-logo {
+        height: 80px;
+        margin-bottom: -2px;
+      }
+
+      .tag-line {
+        font-size: 0.72rem;
+        letter-spacing: 0.4px;
+        margin-bottom: 4px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .card, .more-apps-card {
+        padding: 15px 16px;
+      }
+
+      .card img.main-icon, .sub-grid-preview {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+      }
+
+      .sub-grid-preview {
+        padding: 4px;
+        gap: 2px;
+      }
+
+      .sub-grid-preview img {
+        width: 10px;
+        height: 10px;
+      }
+
+      .card-info h3 {
+        font-size: 0.98rem;
+      }
+
+      .card-info span {
+        font-size: 0.8rem;
+      }
+
       .more-apps-menu {
         bottom: auto;
         top: calc(100% + 8px);
         left: 0;
+        right: 0;
         width: 100%;
         transform: translateY(-6px);
       }
+
       .more-apps-card:hover .more-apps-menu,
       .more-apps-card.active .more-apps-menu {
         transform: translateY(0);

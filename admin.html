@@ -238,6 +238,48 @@
       padding: 30px 20px 60px;
     }
 
+    @media (max-width: 640px) {
+      .admin-topbar {
+        padding: 12px 14px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .admin-topbar-title {
+        font-size: 0.95rem;
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .admin-actions {
+        width: 100%;
+        justify-content: flex-end;
+      }
+
+      .dashboard-container {
+        padding: 16px 12px 40px;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 10px !important;
+      }
+
+      .stat-card {
+        padding: 14px 14px !important;
+      }
+
+      .stat-value {
+        font-size: 1.4rem !important;
+      }
+
+      .platform-name {
+        width: 100px !important;
+        font-size: 0.82rem !important;
+      }
+    }
+
     /* Stats Grid */
     .stats-grid {
       display: grid;
