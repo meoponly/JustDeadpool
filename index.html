@@ -739,8 +739,9 @@
       overlay.classList.add('active');
       
       setTimeout(() => {
-        window.location.href = url;
-      }, 1000);
+        window.open(url, '_blank');
+        overlay.classList.remove('active');
+      }, 800);
     }
 
     function render() {
