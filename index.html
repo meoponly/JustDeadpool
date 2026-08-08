@@ -198,13 +198,35 @@
       flex-shrink: 0;
     }
 
-    /* Compact Higher-Positioned Side Flyout Menu for "More Apps" */
+    /* Design 9: Micro 2x3 Favicon Sub-Grid Card & Side Flyout */
     .more-apps-card {
       position: relative;
     }
 
     .more-apps-card:hover {
       z-index: 100;
+    }
+
+    .sub-grid-preview {
+      width: 52px;
+      height: 52px;
+      background: #1a1c26;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3px;
+      padding: 5px;
+      align-items: center;
+      justify-items: center;
+      flex-shrink: 0;
+    }
+
+    .sub-grid-preview img {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      object-fit: cover;
     }
 
     .more-apps-menu {
@@ -505,7 +527,7 @@
         grid.appendChild(card);
       });
 
-      // Render "MORE APPS" Card with High-Positioned Compact Flyout Menu
+      // Render Design 9: "MORE APPS" Card with Micro 2x3 Favicon Sub-Grid
       const moreCard = document.createElement('div');
       moreCard.className = 'card more-apps-card';
       moreCard.onclick = (e) => {
@@ -514,7 +536,9 @@
       };
 
       let subAppsHTML = '';
+      let subIconsHTML = '';
       moreApps.forEach(sub => {
+        subIconsHTML += `<img src="${sub.logo}" alt="${sub.name}" onerror="this.src='https://www.google.com/s2/favicons?domain=${sub.domain}&sz=128'">`;
         subAppsHTML += `
           <div class="more-app-item" onclick="event.stopPropagation(); openPortal('${sub.url}');">
             <div class="more-app-item-left">
@@ -526,8 +550,8 @@
       });
 
       moreCard.innerHTML = `
-        <div style="font-size: 1.6rem; display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; background: rgba(229, 9, 20, 0.12); border: 1px solid var(--border-hover); border-radius: 12px; flex-shrink: 0; color: var(--accent-red);">
-          ⚔️
+        <div class="sub-grid-preview">
+          ${subIconsHTML}
         </div>
         <div class="card-info">
           <h3>MORE APPS</h3>
