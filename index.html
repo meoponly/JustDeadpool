@@ -723,17 +723,13 @@
       if (name) trackClick(name);
       overlay.classList.add('active');
       
-      // Synchronously open blank window to bypass mobile popup blockers
-      const win = window.open('about:blank', '_blank');
-      
       setTimeout(() => {
-        if (win) {
-          win.location.href = url;
-        } else {
+        const newWin = window.open(url, '_blank');
+        if (!newWin || newWin.closed || typeof newWin.closed === 'undefined') {
           window.location.href = url;
         }
         overlay.classList.remove('active');
-      }, 2000);
+      }, 1200);
     }
 
     function render() {
