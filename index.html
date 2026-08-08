@@ -270,32 +270,37 @@
     /* Mobile Responsive Polish */
     @media (max-width: 640px) {
       body {
-        padding: 24px 14px 20px;
+        padding: 20px 12px 20px;
       }
 
       header {
-        margin-bottom: 24px;
+        margin-bottom: 22px;
       }
 
       .brand-container {
-        padding-left: 4px;
-        padding-right: 4px;
+        padding-left: 2px;
+        padding-right: 2px;
+        align-items: flex-end;
+        gap: 6px;
       }
 
       .brand-logo {
-        height: 80px;
+        height: 55px;
+        max-width: 60px;
         margin-bottom: -2px;
+        flex-shrink: 0;
       }
 
       .tag-line {
-        font-size: 0.72rem;
-        letter-spacing: 0.4px;
-        margin-bottom: 4px;
+        font-size: clamp(0.60rem, 3.3vw, 0.78rem);
+        letter-spacing: 0.2px;
+        margin-bottom: 3px;
+        white-space: nowrap;
       }
 
       .grid {
         grid-template-columns: 1fr;
-        gap: 14px;
+        gap: 12px;
       }
 
       .card, .more-apps-card {
