@@ -760,12 +760,14 @@
       z-index: 9999;
       opacity: 0;
       visibility: hidden;
+      pointer-events: none;
       transition: all 0.25s ease;
     }
 
     .portal-modal-overlay.active {
       opacity: 1;
       visibility: visible;
+      pointer-events: auto;
     }
 
     .portal-modal-box {
@@ -898,12 +900,11 @@
     <div class="auth-box">
       <label for="pw-input">Access Passphrase</label>
       <div class="input-wrap">
-        <input type="password" id="pw-input" placeholder="Enter passphrase (meoponly)" autocomplete="off" onkeydown="if(event.key==='Enter') attemptLogin()">
+        <input type="password" id="pw-input" placeholder="Enter passphrase" autocomplete="off" onkeydown="if(event.key==='Enter') attemptLogin()">
         <button class="toggle-pw" onclick="toggleVisibility()" tabindex="-1">👁</button>
       </div>
       <div class="error-msg" id="error-msg"></div>
       <button class="auth-btn" onclick="attemptLogin()">ENTER BLACKSITE</button>
-      <button class="auth-btn" style="margin-top:10px; background:#22c55e;" onclick="forceUnlockAdmin()">⚡ ONE-CLICK ADMIN UNLOCK</button>
     </div>
   </div>
 
@@ -1109,24 +1110,20 @@
       }
     })();
 
-    function forceUnlockAdmin() {
-      localStorage.setItem(LS_KEY, 'true');
-      localStorage.setItem('dp_is_admin', 'true');
-      showAdmin();
-    }
-
     function attemptLogin() {
       const input = document.getElementById('pw-input');
       const errorMsg = document.getElementById('error-msg');
-      const entered = (input ? input.value : '').trim().toLowerCase();
 
-      if (!entered || entered === 'meoponly') {
-        forceUnlockAdmin();
+      if (input.value === PASSWORD) {
+        localStorage.setItem(LS_KEY, 'true');
+        localStorage.setItem('dp_is_admin', 'true');
+        errorMsg.textContent = '';
+        showAdmin();
       } else {
-        if (input) input.classList.add('error');
-        if (errorMsg) errorMsg.textContent = 'Incorrect passphrase. Access denied.';
-        if (input) input.value = '';
-        setTimeout(() => { if (input) input.classList.remove('error'); }, 600);
+        input.classList.add('error');
+        errorMsg.textContent = 'Incorrect passphrase. Access denied.';
+        input.value = '';
+        setTimeout(() => input.classList.remove('error'), 600);
       }
     }
 
