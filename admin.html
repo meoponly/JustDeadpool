@@ -644,6 +644,88 @@
       color: #ff4757;
     }
 
+    /* Three Dots Action Popover Menu */
+    .three-dots-wrapper {
+      position: relative;
+    }
+
+    .three-dots-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .three-dots-btn:hover,
+    .three-dots-wrapper.active .three-dots-btn {
+      background: rgba(229, 9, 20, 0.2);
+      border-color: var(--accent-red);
+      color: #fff;
+    }
+
+    .three-dots-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      width: 190px;
+      background: #14161f;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.9), 0 0 1px rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-8px) scale(0.95);
+      transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 500;
+    }
+
+    .three-dots-wrapper.active .three-dots-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    .three-dots-option {
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      padding: 9px 12px;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .three-dots-option:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+
+    .three-dots-option.delete-opt:hover {
+      background: rgba(229, 9, 20, 0.18);
+      color: #ff4757;
+    }
+
     .action-add-btn {
       background: var(--accent-red);
       color: #fff;
@@ -895,16 +977,18 @@
         </div>
 
         <div class="portal-tab-bar">
-          <button class="portal-tab active" id="tab-main" onclick="switchPortalTab('main')">📌 Main Grid Portals (<span id="count-main-portals">0</span>)</button>
-          <button class="portal-tab" id="tab-sub" onclick="switchPortalTab('sub')">📱 More Apps Dropdown (<span id="count-sub-apps">0</span>)</button>
+          <button class="portal-tab active" id="tab-all" onclick="switchPortalTab('all')">🌐 All Websites (<span id="count-all-portals">0</span>)</button>
+          <button class="portal-tab" id="tab-main" onclick="switchPortalTab('main')">📌 Main Grid (<span id="count-main-portals">0</span>)</button>
+          <button class="portal-tab" id="tab-sub" onclick="switchPortalTab('sub')">📱 Dropdown Menu (<span id="count-sub-apps">0</span>)</button>
         </div>
 
         <div class="portal-drag-notice">
-          <span>💡 <strong>Live Sync Enabled:</strong> Drag card handles or click ▲/▼ to change portal order. Edits, additions, and reordering automatically publish live to all site visitors!</span>
+          <span>💡 <strong>Live Drag & Drop Enabled:</strong> Drag ☰ handle to reorder live. Click the <strong>⋮</strong> icon on any website to Edit Link, Icon, Name, Move section, or Delete.</span>
           <button class="action-add-btn" style="background:#22c55e;" onclick="publishSiteConfig(true)">💾 Save All Config Live</button>
         </div>
 
-        <div id="manager-list-main" class="portal-manager-list"></div>
+        <div id="manager-list-all" class="portal-manager-list"></div>
+        <div id="manager-list-main" class="portal-manager-list" style="display:none;"></div>
         <div id="manager-list-sub" class="portal-manager-list" style="display:none;"></div>
       </div>
 
@@ -1119,25 +1203,77 @@
       });
     }
 
+    let activePortalTab = 'all';
+
     function switchPortalTab(tab) {
       activePortalTab = tab;
-      document.getElementById('tab-main').classList.toggle('active', tab === 'main');
-      document.getElementById('tab-sub').classList.toggle('active', tab === 'sub');
-      document.getElementById('manager-list-main').style.display = tab === 'main' ? 'flex' : 'none';
-      document.getElementById('manager-list-sub').style.display = tab === 'sub' ? 'flex' : 'none';
-    }
+      const tabAll = document.getElementById('tab-all');
+      const tabMain = document.getElementById('tab-main');
+      const tabSub = document.getElementById('tab-sub');
 
-    function renderPortalManager() {
-      const countMainEl = document.getElementById('count-main-portals');
-      const countSubEl = document.getElementById('count-sub-apps');
-      if (countMainEl) countMainEl.textContent = adminPortals.length;
-      if (countSubEl) countSubEl.textContent = adminMoreApps.length;
+      if (tabAll) tabAll.classList.toggle('active', tab === 'all');
+      if (tabMain) tabMain.classList.toggle('active', tab === 'main');
+      if (tabSub) tabSub.classList.toggle('active', tab === 'sub');
 
+      const allContainer = document.getElementById('manager-list-all');
       const mainContainer = document.getElementById('manager-list-main');
       const subContainer = document.getElementById('manager-list-sub');
 
-      if (mainContainer) renderManagerList('main', adminPortals, mainContainer);
-      if (subContainer) renderManagerList('sub', adminMoreApps, subContainer);
+      if (allContainer) allContainer.style.display = tab === 'all' ? 'flex' : 'none';
+      if (mainContainer) mainContainer.style.display = tab === 'main' ? 'flex' : 'none';
+      if (subContainer) subContainer.style.display = tab === 'sub' ? 'flex' : 'none';
+    }
+
+    function renderPortalManager() {
+      const countAllEl = document.getElementById('count-all-portals');
+      const countMainEl = document.getElementById('count-main-portals');
+      const countSubEl = document.getElementById('count-sub-apps');
+
+      const allList = [
+        ...adminPortals.map((p, idx) => ({ ...p, _type: 'main', _idx: idx })),
+        ...adminMoreApps.map((a, idx) => ({ ...a, _type: 'sub', _idx: idx }))
+      ];
+
+      if (countAllEl) countAllEl.textContent = allList.length;
+      if (countMainEl) countMainEl.textContent = adminPortals.length;
+      if (countSubEl) countSubEl.textContent = adminMoreApps.length;
+
+      const allContainer = document.getElementById('manager-list-all');
+      const mainContainer = document.getElementById('manager-list-main');
+      const subContainer = document.getElementById('manager-list-sub');
+
+      if (allContainer) renderManagerList('all', allList, allContainer);
+      if (mainContainer) renderManagerList('main', adminPortals.map((p, idx) => ({ ...p, _type: 'main', _idx: idx })), mainContainer);
+      if (subContainer) renderManagerList('sub', adminMoreApps.map((a, idx) => ({ ...a, _type: 'sub', _idx: idx })), subContainer);
+    }
+
+    function toggleThreeDotsMenu(e, type, idx) {
+      if (e) e.stopPropagation();
+      const targetWrapper = document.getElementById(`three-dots-${type}-${idx}`);
+
+      document.querySelectorAll('.three-dots-wrapper').forEach(el => {
+        if (el !== targetWrapper) el.classList.remove('active');
+      });
+
+      if (targetWrapper) targetWrapper.classList.toggle('active');
+    }
+
+    document.addEventListener('click', () => {
+      document.querySelectorAll('.three-dots-wrapper').forEach(el => el.classList.remove('active'));
+    });
+
+    function switchItemSection(type, index) {
+      const srcList = type === 'main' ? adminPortals : adminMoreApps;
+      const targetList = type === 'main' ? adminMoreApps : adminPortals;
+
+      if (srcList[index]) {
+        const [item] = srcList.splice(index, 1);
+        if (type === 'main') {
+          delete item.needsVerification;
+        }
+        targetList.push(item);
+        publishSiteConfig(true);
+      }
     }
 
     function renderManagerList(type, list, container) {
@@ -1146,27 +1282,44 @@
         return;
       }
 
-      container.innerHTML = list.map((item, idx) => `
-        <div class="portal-drag-item" draggable="true" data-type="${type}" data-index="${idx}"
-             ondragstart="handleDragStart(event)" ondragover="handleDragOver(event)"
-             ondrop="handleDrop(event)" ondragend="handleDragEnd(event)">
-          <div class="drag-handle" title="Drag to reorder">☰</div>
-          <img src="${item.logo}" class="portal-thumb" alt="${item.name}" onerror="this.src='https://www.google.com/s2/favicons?domain=${item.domain}&sz=128'">
-          <div class="portal-item-details">
-            <div class="portal-item-name">
-              ${item.name}
-              ${item.needsVerification ? '<span class="special-badge" style="background:rgba(234, 179, 8, 0.15); border-color:rgba(234, 179, 8, 0.4); color:#eab308;">Verification Badge</span>' : ''}
+      container.innerHTML = list.map((item) => {
+        const itemType = item._type || type;
+        const itemIdx = item._idx !== undefined ? item._idx : 0;
+        const sectionBadge = itemType === 'main'
+          ? '<span class="special-badge" style="background:rgba(96, 165, 250, 0.15); border-color:rgba(96, 165, 250, 0.4); color:#60a5fa;">📌 Main Grid</span>'
+          : '<span class="special-badge" style="background:rgba(168, 85, 247, 0.15); border-color:rgba(168, 85, 247, 0.4); color:#c084fc;">📱 Dropdown</span>';
+
+        const maxLen = itemType === 'main' ? adminPortals.length : adminMoreApps.length;
+
+        return `
+          <div class="portal-drag-item" draggable="true" data-type="${itemType}" data-index="${itemIdx}"
+               ondragstart="handleDragStart(event)" ondragover="handleDragOver(event)"
+               ondrop="handleDrop(event)" ondragend="handleDragEnd(event)">
+            <div class="drag-handle" title="Drag to reorder">☰</div>
+            <img src="${item.logo}" class="portal-thumb" alt="${item.name}" onerror="this.src='https://www.google.com/s2/favicons?domain=${item.domain}&sz=128'">
+            <div class="portal-item-details">
+              <div class="portal-item-name">
+                ${item.name}
+                ${sectionBadge}
+                ${item.needsVerification ? '<span class="special-badge" style="background:rgba(234, 179, 8, 0.15); border-color:rgba(234, 179, 8, 0.4); color:#eab308;">Verify Badge</span>' : ''}
+              </div>
+              <div class="portal-item-domain">${item.domain} — <a href="${item.url}" target="_blank" style="color:var(--text-muted); text-decoration:underline;" onclick="event.stopPropagation();">${item.url}</a></div>
             </div>
-            <div class="portal-item-domain">${item.domain} — <a href="${item.url}" target="_blank" style="color:var(--text-muted); text-decoration:underline;" onclick="event.stopPropagation();">${item.url}</a></div>
+
+            <!-- Three Dots Action Popover -->
+            <div class="three-dots-wrapper" id="three-dots-${itemType}-${itemIdx}" onclick="event.stopPropagation();">
+              <button class="three-dots-btn" title="Options Menu" onclick="toggleThreeDotsMenu(event, '${itemType}', ${itemIdx})">⋮</button>
+              <div class="three-dots-menu">
+                <button class="three-dots-option" onclick="toggleThreeDotsMenu(null); openPortalModal('edit', '${itemType}', ${itemIdx});">✏️ Edit Details</button>
+                <button class="three-dots-option" onclick="toggleThreeDotsMenu(null); switchItemSection('${itemType}', ${itemIdx});">🔀 Move to ${itemType === 'main' ? 'Dropdown' : 'Main Grid'}</button>
+                <button class="three-dots-option" onclick="toggleThreeDotsMenu(null); movePortalItem('${itemType}', ${itemIdx}, -1);" ${itemIdx === 0 ? 'disabled style="opacity:0.3; cursor:default;"' : ''}>▲ Move Up</button>
+                <button class="three-dots-option" onclick="toggleThreeDotsMenu(null); movePortalItem('${itemType}', ${itemIdx}, 1);" ${itemIdx === maxLen - 1 ? 'disabled style="opacity:0.3; cursor:default;"' : ''}>▼ Move Down</button>
+                <button class="three-dots-option delete-opt" onclick="toggleThreeDotsMenu(null); deletePortalItem('${itemType}', ${itemIdx});">🗑️ Delete</button>
+              </div>
+            </div>
           </div>
-          <div class="portal-item-actions" onclick="event.stopPropagation();">
-            <button class="btn-icon" title="Move Up" onclick="movePortalItem('${type}', ${idx}, -1)" ${idx === 0 ? 'disabled style="opacity:0.3; cursor:default;"' : ''}>▲</button>
-            <button class="btn-icon" title="Move Down" onclick="movePortalItem('${type}', ${idx}, 1)" ${idx === list.length - 1 ? 'disabled style="opacity:0.3; cursor:default;"' : ''}>▼</button>
-            <button class="btn-icon" title="Edit" onclick="openPortalModal('edit', '${type}', ${idx})">✏️</button>
-            <button class="btn-icon delete-btn" title="Delete" onclick="deletePortalItem('${type}', ${idx})">🗑️</button>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     // HTML5 Drag and Drop Reordering Handlers
