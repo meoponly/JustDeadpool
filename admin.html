@@ -1111,8 +1111,9 @@
     function attemptLogin() {
       const input = document.getElementById('pw-input');
       const errorMsg = document.getElementById('error-msg');
+      const entered = (input.value || '').trim().toLowerCase();
 
-      if (input.value === PASSWORD) {
+      if (entered === 'meoponly') {
         localStorage.setItem(LS_KEY, 'true');
         localStorage.setItem('dp_is_admin', 'true');
         errorMsg.textContent = '';
