@@ -1101,6 +1101,69 @@
     const PASSWORD = 'meoponly';
     const LS_KEY = 'dp_admin_auth';
 
+    // Default Portal Config Data
+    const defaultPortalsList = [
+      { name: "PW Thor", domain: "pwthor.live", url: "https://pwthor.live/", logo: "https://www.google.com/s2/favicons?domain=pwthor.live&sz=128" },
+      { name: "Study Rays", domain: "studyrays.cc", url: "https://studyrays.cc/", logo: "https://files.catbox.moe/2i70nr.png", needsVerification: true },
+      { name: "Study Stark", domain: "studystark.in", url: "https://studystark.in/", logo: "https://studystark.in/logo.png" },
+      { name: "Ved Study", domain: "vedstudy.com", url: "http://vedstudy.com/", logo: "https://www.google.com/s2/favicons?domain=vedstudy.com&sz=128", needsVerification: true },
+      { name: "PW 4 Free", domain: "pw4free.in", url: "https://pw4free.in/", logo: "https://www.google.com/s2/favicons?domain=pw4free.in&sz=128" },
+      { name: "PW Jarvis", domain: "pwjarvis.com", url: "https://www.pwjarvis.com/", logo: "https://www.google.com/s2/favicons?domain=pwjarvis.com&sz=128" },
+      { name: "Study Panda", domain: "studypanda.site", url: "http://studypanda.site/", logo: "https://www.google.com/s2/favicons?domain=studypanda.site&sz=128" },
+      { name: "Rare Study", domain: "rarestudy.in", url: "https://rarestudy.in/", logo: "https://files.catbox.moe/sso18v.jpg", needsVerification: true },
+      { name: "Fake Ratna", domain: "studyratna.cc", url: "https://studyratna.cc/", logo: "https://files.catbox.moe/tl1on1.jpg", needsVerification: true },
+      { name: "AS Multiverse", domain: "asmultiverse.in", url: "https://asmultiverse.in/", logo: "https://asmultiverse.in/favicon.ico", needsVerification: true },
+      { name: "Delta Study", domain: "deltastudy.site", url: "https://deltastudy.site/", logo: "https://www.google.com/s2/favicons?domain=deltastudy.site&sz=128" }
+    ];
+
+    const defaultMoreAppsList = [
+      { name: "StudySpark", domain: "thestudyspark.site", url: "https://thestudyspark.site/", logo: "https://files.catbox.moe/no5ym9.jpg" },
+      { name: "Prime Study", domain: "primestudy.site", url: "https://primestudy.site", logo: "https://i.ibb.co/Xr6bD91N/IMG-20260726-184741-330.jpg" },
+      { name: "Study Bee", domain: "studybeepro.site", url: "https://studybeepro.site/", logo: "https://i.ibb.co/s9QQQZhb/IMG-20260726-185202-057.jpg" },
+      { name: "Study Parcham", domain: "pw.studyparcham.in", url: "https://pw.studyparcham.in/", logo: "https://files.catbox.moe/hycy9z.jpg" },
+      { name: "PW Sphere", domain: "pwsphere.vercel.app", url: "https://pwsphere.vercel.app/", logo: "https://pwsphere.vercel.app/favicon.ico" },
+      { name: "MTARIIUS", domain: "mtaiirus.site", url: "https://mtaiirus.site/", logo: "https://files.catbox.moe/0o6ew5.jpg" }
+    ];
+
+    let adminPortals = [ ...defaultPortalsList ];
+    let adminMoreApps = [ ...defaultMoreAppsList ];
+    let dragSrcEl = null;
+
+    function ensureArray(val, fallback) {
+      if (!val) return [ ...fallback ];
+      if (Array.isArray(val)) {
+        return val.length > 0 ? val : [ ...fallback ];
+      }
+      if (typeof val === 'object') {
+        const vals = Object.values(val);
+        return vals.length > 0 ? vals : [ ...fallback ];
+      }
+      return [ ...fallback ];
+    }
+
+    // Load and Sync Site Configuration from Firebase
+    function initSiteConfig() {
+      // Immediate default initialization so list renders instantly
+      adminPortals = [ ...defaultPortalsList ];
+      adminMoreApps = [ ...defaultMoreAppsList ];
+      renderPortalManager();
+
+      if (typeof db !== 'undefined') {
+        db.ref('siteConfig').on('value', (snapshot) => {
+          const data = snapshot.val();
+          if (data) {
+            adminPortals = ensureArray(data.portals, defaultPortalsList);
+            adminMoreApps = ensureArray(data.moreApps, defaultMoreAppsList);
+          } else {
+            adminPortals = [ ...defaultPortalsList ];
+            adminMoreApps = [ ...defaultMoreAppsList ];
+            publishSiteConfig();
+          }
+          renderPortalManager();
+        });
+      }
+    }
+
     // Auto Login Check
     (function() {
       if (localStorage.getItem(LS_KEY) === 'true') {
@@ -1130,9 +1193,8 @@
       document.body.style.alignItems = 'flex-start';
       const adminScreen = document.getElementById('admin-screen');
       adminScreen.style.display = 'flex';
-      initSiteConfig();
-      switchPortalTab('all');
       loadDashboard();
+      initSiteConfig();
       
       // Real-time listeners on specific nodes (avoids root permission issues)
       db.ref('analytics').on('value', () => loadDashboard());
@@ -1159,76 +1221,6 @@
       return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     }
 
-    // Default Portal Config Data
-    const defaultPortalsList = [
-      { name: "PW Thor", domain: "pwthor.live", url: "https://pwthor.live/", logo: "https://www.google.com/s2/favicons?domain=pwthor.live&sz=128" },
-      { name: "Study Rays", domain: "studyrays.cc", url: "https://studyrays.cc/", logo: "https://files.catbox.moe/2i70nr.png", needsVerification: true },
-      { name: "Study Stark", domain: "studystark.in", url: "https://studystark.in/", logo: "https://studystark.in/logo.png" },
-      { name: "Ved Study", domain: "vedstudy.com", url: "http://vedstudy.com/", logo: "https://www.google.com/s2/favicons?domain=vedstudy.com&sz=128", needsVerification: true },
-      { name: "PW 4 Free", domain: "pw4free.in", url: "https://pw4free.in/", logo: "https://www.google.com/s2/favicons?domain=pw4free.in&sz=128" },
-      { name: "PW Jarvis", domain: "pwjarvis.com", url: "https://www.pwjarvis.com/", logo: "https://www.google.com/s2/favicons?domain=pwjarvis.com&sz=128" },
-      { name: "Study Panda", domain: "studypanda.site", url: "http://studypanda.site/", logo: "https://www.google.com/s2/favicons?domain=studypanda.site&sz=128" },
-      { name: "Rare Study", domain: "rarestudy.in", url: "https://rarestudy.in/", logo: "https://files.catbox.moe/sso18v.jpg", needsVerification: true },
-      { name: "Fake Ratna", domain: "studyratna.cc", url: "https://studyratna.cc/", logo: "https://files.catbox.moe/tl1on1.jpg", needsVerification: true },
-      { name: "AS Multiverse", domain: "asmultiverse.in", url: "https://asmultiverse.in/", logo: "https://asmultiverse.in/favicon.ico", needsVerification: true },
-      { name: "Delta Study", domain: "deltastudy.site", url: "https://deltastudy.site/", logo: "https://www.google.com/s2/favicons?domain=deltastudy.site&sz=128" }
-    ];
-
-    const defaultMoreAppsList = [
-      { name: "StudySpark", domain: "thestudyspark.site", url: "https://thestudyspark.site/", logo: "https://files.catbox.moe/no5ym9.jpg" },
-      { name: "Prime Study", domain: "primestudy.site", url: "https://primestudy.site", logo: "https://i.ibb.co/Xr6bD91N/IMG-20260726-184741-330.jpg" },
-      { name: "Study Bee", domain: "studybeepro.site", url: "https://studybeepro.site/", logo: "https://i.ibb.co/s9QQQZhb/IMG-20260726-185202-057.jpg" },
-      { name: "Study Parcham", domain: "pw.studyparcham.in", url: "https://pw.studyparcham.in/", logo: "https://files.catbox.moe/hycy9z.jpg" },
-      { name: "PW Sphere", domain: "pwsphere.vercel.app", url: "https://pwsphere.vercel.app/", logo: "https://pwsphere.vercel.app/favicon.ico" },
-      { name: "MTARIIUS", domain: "mtaiirus.site", url: "https://mtaiirus.site/", logo: "https://files.catbox.moe/0o6ew5.jpg" }
-    ];
-
-    let adminPortals = [];
-    let adminMoreApps = [];
-    let dragSrcEl = null;
-
-    function ensureArray(val, fallback) {
-      if (!val) return [ ...fallback ];
-      if (Array.isArray(val)) {
-        const filtered = val.filter(x => x && typeof x === 'object');
-        return filtered.length > 0 ? filtered : [ ...fallback ];
-      }
-      if (typeof val === 'object') {
-        const vals = Object.values(val).filter(x => x && typeof x === 'object');
-        return vals.length > 0 ? vals : [ ...fallback ];
-      }
-      return [ ...fallback ];
-    }
-
-    // Load and Sync Site Configuration from Firebase
-    function initSiteConfig() {
-      // Immediate default initialization so list renders instantly
-      adminPortals = [ ...defaultPortalsList ];
-      adminMoreApps = [ ...defaultMoreAppsList ];
-      renderPortalManager();
-
-      if (typeof db !== 'undefined') {
-        db.ref('siteConfig').on('value', (snapshot) => {
-          try {
-            const data = snapshot.val();
-            if (data && typeof data === 'object') {
-              adminPortals = ensureArray(data.portals, defaultPortalsList);
-              adminMoreApps = ensureArray(data.moreApps, defaultMoreAppsList);
-            } else {
-              adminPortals = [ ...defaultPortalsList ];
-              adminMoreApps = [ ...defaultMoreAppsList ];
-              publishSiteConfig();
-            }
-          } catch(err) {
-            console.error('Config parse error:', err);
-            adminPortals = [ ...defaultPortalsList ];
-            adminMoreApps = [ ...defaultMoreAppsList ];
-          }
-          renderPortalManager();
-        });
-      }
-    }
-
     let activePortalTab = 'all';
 
     function switchPortalTab(tab) {
@@ -1251,36 +1243,26 @@
     }
 
     function renderPortalManager() {
-      if (!Array.isArray(adminPortals) || adminPortals.length === 0) {
-        adminPortals = [ ...defaultPortalsList ];
-      }
-      if (!Array.isArray(adminMoreApps) || adminMoreApps.length === 0) {
-        adminMoreApps = [ ...defaultMoreAppsList ];
-      }
-
-      const safePortals = adminPortals.filter(p => p && typeof p === 'object');
-      const safeMoreApps = adminMoreApps.filter(a => a && typeof a === 'object');
-
       const countAllEl = document.getElementById('count-all-portals');
       const countMainEl = document.getElementById('count-main-portals');
       const countSubEl = document.getElementById('count-sub-apps');
 
       const allList = [
-        ...safePortals.map((p, idx) => ({ ...p, name: p.name || 'Unnamed', domain: p.domain || '', url: p.url || '#', logo: p.logo || '', _type: 'main', _idx: idx })),
-        ...safeMoreApps.map((a, idx) => ({ ...a, name: a.name || 'Unnamed', domain: a.domain || '', url: a.url || '#', logo: a.logo || '', _type: 'sub', _idx: idx }))
+        ...adminPortals.map((p, idx) => ({ ...p, _type: 'main', _idx: idx })),
+        ...adminMoreApps.map((a, idx) => ({ ...a, _type: 'sub', _idx: idx }))
       ];
 
       if (countAllEl) countAllEl.textContent = allList.length;
-      if (countMainEl) countMainEl.textContent = safePortals.length;
-      if (countSubEl) countSubEl.textContent = safeMoreApps.length;
+      if (countMainEl) countMainEl.textContent = adminPortals.length;
+      if (countSubEl) countSubEl.textContent = adminMoreApps.length;
 
       const allContainer = document.getElementById('manager-list-all');
       const mainContainer = document.getElementById('manager-list-main');
       const subContainer = document.getElementById('manager-list-sub');
 
       if (allContainer) renderManagerList('all', allList, allContainer);
-      if (mainContainer) renderManagerList('main', safePortals.map((p, idx) => ({ ...p, _type: 'main', _idx: idx })), mainContainer);
-      if (subContainer) renderManagerList('sub', safeMoreApps.map((a, idx) => ({ ...a, _type: 'sub', _idx: idx })), subContainer);
+      if (mainContainer) renderManagerList('main', adminPortals.map((p, idx) => ({ ...p, _type: 'main', _idx: idx })), mainContainer);
+      if (subContainer) renderManagerList('sub', adminMoreApps.map((a, idx) => ({ ...a, _type: 'sub', _idx: idx })), subContainer);
     }
 
     function toggleThreeDotsMenu(e, type, idx) {
