@@ -138,14 +138,14 @@
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 40px;
-      padding: 6px 18px 6px 10px;
+      padding: 7px 20px 7px 8px;
       display: inline-flex;
       align-items: center;
       gap: 10px;
       color: #ffffff;
       font-family: 'Space Grotesk', sans-serif;
       font-weight: 700;
-      font-size: 1rem;
+      font-size: 1.02rem;
       letter-spacing: 0.5px;
       cursor: pointer;
       transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
@@ -160,9 +160,10 @@
     }
 
     .share-avatar {
-      height: 35px;
-      width: auto;
+      width: 42px;
+      height: 42px;
       object-fit: contain;
+      aspect-ratio: 1 / 1;
       flex-shrink: 0;
       display: block;
       filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.7));
@@ -172,7 +173,19 @@
     }
 
     .share-btn:hover .share-avatar {
-      transform: scale(1.1) rotate(-5deg);
+      transform: scale(1.12) rotate(-5deg);
+      filter: drop-shadow(0 0 10px rgba(229, 9, 20, 0.9));
+    }
+
+    .share-dropdown-wrapper:hover .share-btn {
+      background: rgba(25, 27, 34, 0.98);
+      border-color: rgba(229, 9, 20, 0.7);
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 10px 30px rgba(229, 9, 20, 0.4);
+    }
+
+    .share-dropdown-wrapper:hover .share-avatar {
+      transform: scale(1.12) rotate(-5deg);
       filter: drop-shadow(0 0 10px rgba(229, 9, 20, 0.9));
     }
 
@@ -181,10 +194,7 @@
       transition: transform 0.25s ease, color 0.25s ease;
     }
 
-    .share-btn:hover .share-arrow {
-      color: #ffffff;
-    }
-
+    .share-dropdown-wrapper:hover .share-arrow,
     .share-dropdown-wrapper.active .share-arrow {
       transform: rotate(180deg);
       color: var(--accent-red);
@@ -193,7 +203,7 @@
     /* Premium Glassmorphism Dropdown Menu */
     .share-menu {
       position: absolute;
-      top: calc(100% + 10px);
+      top: calc(100% + 8px);
       right: 0;
       width: 190px;
       background: rgba(16, 17, 23, 0.94);
@@ -213,6 +223,17 @@
       z-index: 200;
     }
 
+    /* Invisible hover bridge */
+    .share-menu::before {
+      content: '';
+      position: absolute;
+      top: -12px;
+      left: 0;
+      right: 0;
+      height: 12px;
+    }
+
+    .share-dropdown-wrapper:hover .share-menu,
     .share-dropdown-wrapper.active .share-menu {
       opacity: 1;
       visibility: visible;
