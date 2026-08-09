@@ -1005,8 +1005,8 @@
       vRef.child('lastSeen').set(new Date().toISOString());
     }
 
-    // Custom configured layout order by user
-    const portals = [
+    // Default configured layout order by user
+    const defaultPortals = [
       { name: "PW Thor", domain: "pwthor.live", url: "https://pwthor.live/", logo: "https://www.google.com/s2/favicons?domain=pwthor.live&sz=128" },
       { name: "Study Rays", domain: "studyrays.cc", url: "https://studyrays.cc/", logo: "https://files.catbox.moe/2i70nr.png", needsVerification: true },
       { name: "Study Stark", domain: "studystark.in", url: "https://studystark.in/", logo: "https://studystark.in/logo.png" },
@@ -1020,8 +1020,7 @@
       { name: "Delta Study", domain: "deltastudy.site", url: "https://deltastudy.site/", logo: "https://www.google.com/s2/favicons?domain=deltastudy.site&sz=128" }
     ];
 
-    // More Apps (Sub-apps List)
-    const moreApps = [
+    const defaultMoreApps = [
       { name: "StudySpark", domain: "thestudyspark.site", url: "https://thestudyspark.site/", logo: "https://files.catbox.moe/no5ym9.jpg" },
       { name: "Prime Study", domain: "primestudy.site", url: "https://primestudy.site", logo: "https://i.ibb.co/Xr6bD91N/IMG-20260726-184741-330.jpg" },
       { name: "Study Bee", domain: "studybeepro.site", url: "https://studybeepro.site/", logo: "https://i.ibb.co/s9QQQZhb/IMG-20260726-185202-057.jpg" },
@@ -1029,6 +1028,25 @@
       { name: "PW Sphere", domain: "pwsphere.vercel.app", url: "https://pwsphere.vercel.app/", logo: "https://pwsphere.vercel.app/favicon.ico" },
       { name: "MTARIIUS", domain: "mtaiirus.site", url: "https://mtaiirus.site/", logo: "https://files.catbox.moe/0o6ew5.jpg" }
     ];
+
+    let portals = [ ...defaultPortals ];
+    let moreApps = [ ...defaultMoreApps ];
+
+    // Live Sync with Firebase Realtime Database
+    if (typeof db !== 'undefined') {
+      db.ref('siteConfig').on('value', (snapshot) => {
+        const config = snapshot.val();
+        if (config) {
+          if (Array.isArray(config.portals) && config.portals.length > 0) {
+            portals = config.portals;
+          }
+          if (Array.isArray(config.moreApps) && config.moreApps.length > 0) {
+            moreApps = config.moreApps;
+          }
+          render();
+        }
+      });
+    }
 
     // Essential images to preload for rapid intro fade out
     const essentialImages = [
@@ -1092,12 +1110,10 @@
       if (overlay) overlay.classList.add('active');
       
       setTimeout(() => {
-        // Remove loading overlay BEFORE opening new tab so tab return is 100% clean on mobile
         clearOverlay();
         window.open(url, '_blank');
       }, 700);
 
-      // Hard safety timer reset for mobile browsers that delay execution
       setTimeout(clearOverlay, 1200);
     }
 
@@ -1124,7 +1140,7 @@
         grid.appendChild(card);
       });
 
-      // Render MORE APPS Card (Subtle Red Glass Tint & Soft Glow)
+      // Render MORE APPS Card
       const moreCard = document.createElement('div');
       moreCard.className = 'card more-apps-card';
       moreCard.onclick = (e) => {
@@ -1152,12 +1168,15 @@
         </div>
         <div class="card-info">
           <h3>MORE APPS</h3>
-          <span>6 Additional Portals ▸</span>
+          <span>${moreApps.length} Additional Portals ▸</span>
         </div>
         <div class="more-apps-menu">
           ${subAppsHTML}
         </div>
       `;
+
+      grid.appendChild(moreCard);
+    }
 
       grid.appendChild(moreCard);
     }

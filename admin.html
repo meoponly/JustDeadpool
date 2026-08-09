@@ -500,6 +500,311 @@
       box-shadow: 0 0 10px rgba(229, 9, 20, 0.25);
       vertical-align: middle;
     }
+
+    /* Portal & App Manager Styles */
+    .portal-tab-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .portal-tab {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .portal-tab.active {
+      background: rgba(229, 9, 20, 0.15);
+      border-color: var(--accent-red);
+      color: #fff;
+    }
+
+    .portal-drag-notice {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      background: #0f1016;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 10px 14px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .portal-manager-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .portal-drag-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: #0f1016;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      cursor: grab;
+      user-select: none;
+      transition: all 0.2s ease;
+    }
+
+    .portal-drag-item:active {
+      cursor: grabbing;
+      border-color: var(--accent-red);
+      box-shadow: 0 4px 20px rgba(229, 9, 20, 0.3);
+    }
+
+    .portal-drag-item.dragging {
+      opacity: 0.4;
+      background: #181a24;
+    }
+
+    .drag-handle {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      cursor: grab;
+      padding: 2px 4px;
+    }
+
+    .portal-thumb {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #1c1e28;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      flex-shrink: 0;
+    }
+
+    .portal-item-details {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .portal-item-name {
+      font-weight: 700;
+      color: #fff;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .portal-item-domain {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .portal-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-icon {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 6px;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-icon:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+
+    .btn-icon.delete-btn:hover {
+      background: rgba(229, 9, 20, 0.2);
+      border-color: var(--accent-red);
+      color: #ff4757;
+    }
+
+    .action-add-btn {
+      background: var(--accent-red);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      font-family: 'Space Grotesk', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .action-add-btn:hover {
+      background: #ff1e27;
+      transform: translateY(-1px);
+    }
+
+    /* Modal Overlay */
+    .portal-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 13, 16, 0.88);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.25s ease;
+    }
+
+    .portal-modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .portal-modal-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 480px;
+      padding: 24px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8);
+      transform: scale(0.95);
+      transition: transform 0.25s ease;
+    }
+
+    .portal-modal-overlay.active .portal-modal-box {
+      transform: scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-header h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .close-modal-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .close-modal-btn:hover { color: #fff; }
+
+    .modal-body {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-control {
+      background: #0f1016;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: #fff;
+      font-size: 0.92rem;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .form-control:focus {
+      border-color: rgba(229, 9, 20, 0.6);
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .modal-cancel-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .modal-cancel-btn:hover { color: #fff; border-color: #4b5563; }
+
+    .modal-save-btn {
+      background: var(--accent-red);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      font-family: 'Space Grotesk', sans-serif;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .modal-save-btn:hover { background: #ff1e27; }
   </style>
 </head>
 <body>
@@ -579,6 +884,30 @@
         </div>
       </div>
 
+      <!-- Portal & App Customization Section -->
+      <div class="dashboard-section">
+        <div class="section-header">
+          <div class="section-title">⚙️ Portal & App Manager (Live Edit & Drag Reorder)</div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="action-add-btn" onclick="openPortalModal('add', 'main')">➕ Add Main Portal</button>
+            <button class="action-add-btn" onclick="openPortalModal('add', 'sub')">➕ Add Sub-App</button>
+          </div>
+        </div>
+
+        <div class="portal-tab-bar">
+          <button class="portal-tab active" id="tab-main" onclick="switchPortalTab('main')">📌 Main Grid Portals (<span id="count-main-portals">0</span>)</button>
+          <button class="portal-tab" id="tab-sub" onclick="switchPortalTab('sub')">📱 More Apps Dropdown (<span id="count-sub-apps">0</span>)</button>
+        </div>
+
+        <div class="portal-drag-notice">
+          <span>💡 <strong>Live Sync Enabled:</strong> Drag card handles or click ▲/▼ to change portal order. Edits, additions, and reordering automatically publish live to all site visitors!</span>
+          <button class="action-add-btn" style="background:#22c55e;" onclick="publishSiteConfig(true)">💾 Save All Config Live</button>
+        </div>
+
+        <div id="manager-list-main" class="portal-manager-list"></div>
+        <div id="manager-list-sub" class="portal-manager-list" style="display:none;"></div>
+      </div>
+
       <!-- Platform Clicks Leaderboard -->
       <div class="dashboard-section">
         <div class="section-header">
@@ -614,6 +943,60 @@
         </div>
       </div>
 
+    </div>
+  </div>
+
+  <!-- Modal for Add/Edit Portal -->
+  <div id="portal-modal" class="portal-modal-overlay">
+    <div class="portal-modal-box">
+      <div class="modal-header">
+        <h3 id="modal-title">Edit Website Portal</h3>
+        <button class="close-modal-btn" onclick="closePortalModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-portal-mode" value="add">
+        <input type="hidden" id="edit-portal-type" value="main">
+        <input type="hidden" id="edit-portal-index" value="-1">
+
+        <div class="form-group">
+          <label>Target Section</label>
+          <select id="portal-form-type" class="form-control" onchange="toggleVerifyCheckboxVisibility()">
+            <option value="main">📌 Main Grid Portal</option>
+            <option value="sub">📱 More Apps Dropdown Menu</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Platform Name</label>
+          <input type="text" id="portal-form-name" class="form-control" placeholder="e.g. PW Thor">
+        </div>
+
+        <div class="form-group">
+          <label>Domain Name</label>
+          <input type="text" id="portal-form-domain" class="form-control" placeholder="e.g. pwthor.live">
+        </div>
+
+        <div class="form-group">
+          <label>Website Link (URL)</label>
+          <input type="url" id="portal-form-url" class="form-control" placeholder="e.g. https://pwthor.live/">
+        </div>
+
+        <div class="form-group">
+          <label>Logo Image URL</label>
+          <input type="url" id="portal-form-logo" class="form-control" placeholder="e.g. https://files.catbox.moe/... or favicon link">
+        </div>
+
+        <div class="form-group checkbox-group" id="verify-checkbox-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="portal-form-verify">
+            <span>Show "Verification Needed" Badge</span>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="modal-cancel-btn" onclick="closePortalModal()">Cancel</button>
+        <button class="modal-save-btn" onclick="savePortalFromModal()">Save & Publish Live</button>
+      </div>
     </div>
   </div>
 
@@ -664,6 +1047,7 @@
       const adminScreen = document.getElementById('admin-screen');
       adminScreen.style.display = 'flex';
       loadDashboard();
+      initSiteConfig();
       
       // Real-time listeners on specific nodes (avoids root permission issues)
       db.ref('analytics').on('value', () => loadDashboard());
@@ -688,6 +1072,266 @@
       if (!isoStr) return 'N/A';
       const d = new Date(isoStr);
       return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    // Default Portal Config Data
+    const defaultPortalsList = [
+      { name: "PW Thor", domain: "pwthor.live", url: "https://pwthor.live/", logo: "https://www.google.com/s2/favicons?domain=pwthor.live&sz=128" },
+      { name: "Study Rays", domain: "studyrays.cc", url: "https://studyrays.cc/", logo: "https://files.catbox.moe/2i70nr.png", needsVerification: true },
+      { name: "Study Stark", domain: "studystark.in", url: "https://studystark.in/", logo: "https://studystark.in/logo.png" },
+      { name: "Ved Study", domain: "vedstudy.com", url: "http://vedstudy.com/", logo: "https://www.google.com/s2/favicons?domain=vedstudy.com&sz=128", needsVerification: true },
+      { name: "PW 4 Free", domain: "pw4free.in", url: "https://pw4free.in/", logo: "https://www.google.com/s2/favicons?domain=pw4free.in&sz=128" },
+      { name: "PW Jarvis", domain: "pwjarvis.com", url: "https://www.pwjarvis.com/", logo: "https://www.google.com/s2/favicons?domain=pwjarvis.com&sz=128" },
+      { name: "Study Panda", domain: "studypanda.site", url: "http://studypanda.site/", logo: "https://www.google.com/s2/favicons?domain=studypanda.site&sz=128" },
+      { name: "Rare Study", domain: "rarestudy.in", url: "https://rarestudy.in/", logo: "https://files.catbox.moe/sso18v.jpg", needsVerification: true },
+      { name: "Fake Ratna", domain: "studyratna.cc", url: "https://studyratna.cc/", logo: "https://files.catbox.moe/tl1on1.jpg", needsVerification: true },
+      { name: "AS Multiverse", domain: "asmultiverse.in", url: "https://asmultiverse.in/", logo: "https://asmultiverse.in/favicon.ico", needsVerification: true },
+      { name: "Delta Study", domain: "deltastudy.site", url: "https://deltastudy.site/", logo: "https://www.google.com/s2/favicons?domain=deltastudy.site&sz=128" }
+    ];
+
+    const defaultMoreAppsList = [
+      { name: "StudySpark", domain: "thestudyspark.site", url: "https://thestudyspark.site/", logo: "https://files.catbox.moe/no5ym9.jpg" },
+      { name: "Prime Study", domain: "primestudy.site", url: "https://primestudy.site", logo: "https://i.ibb.co/Xr6bD91N/IMG-20260726-184741-330.jpg" },
+      { name: "Study Bee", domain: "studybeepro.site", url: "https://studybeepro.site/", logo: "https://i.ibb.co/s9QQQZhb/IMG-20260726-185202-057.jpg" },
+      { name: "Study Parcham", domain: "pw.studyparcham.in", url: "https://pw.studyparcham.in/", logo: "https://files.catbox.moe/hycy9z.jpg" },
+      { name: "PW Sphere", domain: "pwsphere.vercel.app", url: "https://pwsphere.vercel.app/", logo: "https://pwsphere.vercel.app/favicon.ico" },
+      { name: "MTARIIUS", domain: "mtaiirus.site", url: "https://mtaiirus.site/", logo: "https://files.catbox.moe/0o6ew5.jpg" }
+    ];
+
+    let adminPortals = [];
+    let adminMoreApps = [];
+    let activePortalTab = 'main';
+    let dragSrcEl = null;
+
+    // Load and Sync Site Configuration from Firebase
+    function initSiteConfig() {
+      db.ref('siteConfig').on('value', (snapshot) => {
+        const data = snapshot.val();
+        if (data) {
+          adminPortals = Array.isArray(data.portals) ? data.portals : defaultPortalsList;
+          adminMoreApps = Array.isArray(data.moreApps) ? data.moreApps : defaultMoreAppsList;
+        } else {
+          adminPortals = [ ...defaultPortalsList ];
+          adminMoreApps = [ ...defaultMoreAppsList ];
+          publishSiteConfig();
+        }
+        renderPortalManager();
+      });
+    }
+
+    function switchPortalTab(tab) {
+      activePortalTab = tab;
+      document.getElementById('tab-main').classList.toggle('active', tab === 'main');
+      document.getElementById('tab-sub').classList.toggle('active', tab === 'sub');
+      document.getElementById('manager-list-main').style.display = tab === 'main' ? 'flex' : 'none';
+      document.getElementById('manager-list-sub').style.display = tab === 'sub' ? 'flex' : 'none';
+    }
+
+    function renderPortalManager() {
+      const countMainEl = document.getElementById('count-main-portals');
+      const countSubEl = document.getElementById('count-sub-apps');
+      if (countMainEl) countMainEl.textContent = adminPortals.length;
+      if (countSubEl) countSubEl.textContent = adminMoreApps.length;
+
+      const mainContainer = document.getElementById('manager-list-main');
+      const subContainer = document.getElementById('manager-list-sub');
+
+      if (mainContainer) renderManagerList('main', adminPortals, mainContainer);
+      if (subContainer) renderManagerList('sub', adminMoreApps, subContainer);
+    }
+
+    function renderManagerList(type, list, container) {
+      if (list.length === 0) {
+        container.innerHTML = '<div style="color:var(--text-muted); padding:16px; text-align:center; font-size:0.88rem;">No portals added in this section yet. Click "+ Add" above.</div>';
+        return;
+      }
+
+      container.innerHTML = list.map((item, idx) => `
+        <div class="portal-drag-item" draggable="true" data-type="${type}" data-index="${idx}"
+             ondragstart="handleDragStart(event)" ondragover="handleDragOver(event)"
+             ondrop="handleDrop(event)" ondragend="handleDragEnd(event)">
+          <div class="drag-handle" title="Drag to reorder">☰</div>
+          <img src="${item.logo}" class="portal-thumb" alt="${item.name}" onerror="this.src='https://www.google.com/s2/favicons?domain=${item.domain}&sz=128'">
+          <div class="portal-item-details">
+            <div class="portal-item-name">
+              ${item.name}
+              ${item.needsVerification ? '<span class="special-badge" style="background:rgba(234, 179, 8, 0.15); border-color:rgba(234, 179, 8, 0.4); color:#eab308;">Verification Badge</span>' : ''}
+            </div>
+            <div class="portal-item-domain">${item.domain} — <a href="${item.url}" target="_blank" style="color:var(--text-muted); text-decoration:underline;" onclick="event.stopPropagation();">${item.url}</a></div>
+          </div>
+          <div class="portal-item-actions" onclick="event.stopPropagation();">
+            <button class="btn-icon" title="Move Up" onclick="movePortalItem('${type}', ${idx}, -1)" ${idx === 0 ? 'disabled style="opacity:0.3; cursor:default;"' : ''}>▲</button>
+            <button class="btn-icon" title="Move Down" onclick="movePortalItem('${type}', ${idx}, 1)" ${idx === list.length - 1 ? 'disabled style="opacity:0.3; cursor:default;"' : ''}>▼</button>
+            <button class="btn-icon" title="Edit" onclick="openPortalModal('edit', '${type}', ${idx})">✏️</button>
+            <button class="btn-icon delete-btn" title="Delete" onclick="deletePortalItem('${type}', ${idx})">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // HTML5 Drag and Drop Reordering Handlers
+    function handleDragStart(e) {
+      dragSrcEl = e.currentTarget;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/html', e.currentTarget.innerHTML);
+      e.currentTarget.classList.add('dragging');
+    }
+
+    function handleDragOver(e) {
+      if (e.preventDefault) e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      return false;
+    }
+
+    function handleDrop(e) {
+      if (e.stopPropagation) e.stopPropagation();
+      const dropTarget = e.currentTarget;
+      if (dragSrcEl && dragSrcEl !== dropTarget) {
+        const srcType = dragSrcEl.getAttribute('data-type');
+        const srcIdx = parseInt(dragSrcEl.getAttribute('data-index'), 10);
+        const targetType = dropTarget.getAttribute('data-type');
+        const targetIdx = parseInt(dropTarget.getAttribute('data-index'), 10);
+
+        if (srcType === targetType) {
+          const list = srcType === 'main' ? adminPortals : adminMoreApps;
+          const [movedItem] = list.splice(srcIdx, 1);
+          list.splice(targetIdx, 0, movedItem);
+          publishSiteConfig();
+        }
+      }
+      return false;
+    }
+
+    function handleDragEnd(e) {
+      document.querySelectorAll('.portal-drag-item').forEach(el => el.classList.remove('dragging'));
+    }
+
+    function movePortalItem(type, index, direction) {
+      const list = type === 'main' ? adminPortals : adminMoreApps;
+      const targetIndex = index + direction;
+      if (targetIndex >= 0 && targetIndex < list.length) {
+        const temp = list[index];
+        list[index] = list[targetIndex];
+        list[targetIndex] = temp;
+        publishSiteConfig();
+      }
+    }
+
+    function deletePortalItem(type, index) {
+      const list = type === 'main' ? adminPortals : adminMoreApps;
+      const itemName = list[index] ? list[index].name : 'Portal';
+      if (confirm(`Are you sure you want to delete "${itemName}"?`)) {
+        list.splice(index, 1);
+        publishSiteConfig();
+      }
+    }
+
+    // Modal Control Functions
+    function openPortalModal(mode, type, index = -1) {
+      document.getElementById('edit-portal-mode').value = mode;
+      document.getElementById('edit-portal-type').value = type;
+      document.getElementById('edit-portal-index').value = index;
+
+      document.getElementById('portal-form-type').value = type;
+      
+      const titleEl = document.getElementById('modal-title');
+
+      if (mode === 'add') {
+        titleEl.textContent = type === 'main' ? '➕ Add New Main Portal' : '➕ Add New Dropdown Sub-App';
+        document.getElementById('portal-form-name').value = '';
+        document.getElementById('portal-form-domain').value = '';
+        document.getElementById('portal-form-url').value = '';
+        document.getElementById('portal-form-logo').value = '';
+        document.getElementById('portal-form-verify').checked = false;
+      } else {
+        const list = type === 'main' ? adminPortals : adminMoreApps;
+        const item = list[index];
+        titleEl.textContent = `✏️ Edit "${item.name}"`;
+        document.getElementById('portal-form-name').value = item.name || '';
+        document.getElementById('portal-form-domain').value = item.domain || '';
+        document.getElementById('portal-form-url').value = item.url || '';
+        document.getElementById('portal-form-logo').value = item.logo || '';
+        document.getElementById('portal-form-verify').checked = !!item.needsVerification;
+      }
+
+      toggleVerifyCheckboxVisibility();
+      document.getElementById('portal-modal').classList.add('active');
+    }
+
+    function toggleVerifyCheckboxVisibility() {
+      const selectedType = document.getElementById('portal-form-type').value;
+      document.getElementById('verify-checkbox-group').style.display = selectedType === 'main' ? 'flex' : 'none';
+    }
+
+    function closePortalModal() {
+      document.getElementById('portal-modal').classList.remove('active');
+    }
+
+    function savePortalFromModal() {
+      const mode = document.getElementById('edit-portal-mode').value;
+      const originalType = document.getElementById('edit-portal-type').value;
+      const index = parseInt(document.getElementById('edit-portal-index').value, 10);
+
+      const targetType = document.getElementById('portal-form-type').value;
+      const name = document.getElementById('portal-form-name').value.trim();
+      let domain = document.getElementById('portal-form-domain').value.trim();
+      const url = document.getElementById('portal-form-url').value.trim();
+      let logo = document.getElementById('portal-form-logo').value.trim();
+      const needsVerification = document.getElementById('portal-form-verify').checked;
+
+      if (!name || !url) {
+        alert('Please fill in both Platform Name and Website Link (URL).');
+        return;
+      }
+
+      if (!domain) {
+        try {
+          domain = new URL(url).hostname.replace('www.', '');
+        } catch(e) {
+          domain = name.toLowerCase().replace(/\s+/g, '') + '.com';
+        }
+      }
+
+      if (!logo) {
+        logo = `https://www.google.com/s2/favicons?domain=${domain}&sz=128`;
+      }
+
+      const portalObj = { name, domain, url, logo };
+      if (targetType === 'main' && needsVerification) {
+        portalObj.needsVerification = true;
+      }
+
+      // If mode is edit and targetType changed, remove from old list
+      if (mode === 'edit' && index >= 0) {
+        const oldList = originalType === 'main' ? adminPortals : adminMoreApps;
+        oldList.splice(index, 1);
+      }
+
+      // Add to target list
+      const targetList = targetType === 'main' ? adminPortals : adminMoreApps;
+      if (mode === 'edit' && originalType === targetType && index >= 0) {
+        targetList.splice(index, 0, portalObj);
+      } else {
+        targetList.push(portalObj);
+      }
+
+      switchPortalTab(targetType);
+      closePortalModal();
+      publishSiteConfig(true);
+    }
+
+    function publishSiteConfig(showNotification = false) {
+      if (typeof db !== 'undefined') {
+        db.ref('siteConfig').set({
+          portals: adminPortals,
+          moreApps: adminMoreApps,
+          lastUpdated: new Date().toISOString()
+        }).then(() => {
+          if (showNotification) {
+            alert('✅ Success! Website portal layout & links published live!');
+          }
+        });
+      }
     }
 
     function loadDashboard() {
