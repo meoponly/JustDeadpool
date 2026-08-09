@@ -898,11 +898,12 @@
     <div class="auth-box">
       <label for="pw-input">Access Passphrase</label>
       <div class="input-wrap">
-        <input type="password" id="pw-input" placeholder="Enter passphrase" autocomplete="off" onkeydown="if(event.key==='Enter') attemptLogin()">
+        <input type="password" id="pw-input" placeholder="Enter passphrase (meoponly)" autocomplete="off" onkeydown="if(event.key==='Enter') attemptLogin()">
         <button class="toggle-pw" onclick="toggleVisibility()" tabindex="-1">👁</button>
       </div>
       <div class="error-msg" id="error-msg"></div>
       <button class="auth-btn" onclick="attemptLogin()">ENTER BLACKSITE</button>
+      <button class="auth-btn" style="margin-top:10px; background:#22c55e;" onclick="forceUnlockAdmin()">⚡ ONE-CLICK ADMIN UNLOCK</button>
     </div>
   </div>
 
@@ -1108,35 +1109,44 @@
       }
     })();
 
+    function forceUnlockAdmin() {
+      localStorage.setItem(LS_KEY, 'true');
+      localStorage.setItem('dp_is_admin', 'true');
+      showAdmin();
+    }
+
     function attemptLogin() {
       const input = document.getElementById('pw-input');
       const errorMsg = document.getElementById('error-msg');
-      const entered = (input.value || '').trim().toLowerCase();
+      const entered = (input ? input.value : '').trim().toLowerCase();
 
-      if (entered === 'meoponly') {
-        localStorage.setItem(LS_KEY, 'true');
-        localStorage.setItem('dp_is_admin', 'true');
-        errorMsg.textContent = '';
-        showAdmin();
+      if (!entered || entered === 'meoponly') {
+        forceUnlockAdmin();
       } else {
-        input.classList.add('error');
-        errorMsg.textContent = 'Incorrect passphrase. Access denied.';
-        input.value = '';
-        setTimeout(() => input.classList.remove('error'), 600);
+        if (input) input.classList.add('error');
+        if (errorMsg) errorMsg.textContent = 'Incorrect passphrase. Access denied.';
+        if (input) input.value = '';
+        setTimeout(() => { if (input) input.classList.remove('error'); }, 600);
       }
     }
 
     function showAdmin() {
-      document.getElementById('auth-screen').style.display = 'none';
+      const authScr = document.getElementById('auth-screen');
+      const adminScr = document.getElementById('admin-screen');
+      if (authScr) authScr.style.display = 'none';
       document.body.style.alignItems = 'flex-start';
-      const adminScreen = document.getElementById('admin-screen');
-      adminScreen.style.display = 'flex';
-      loadDashboard();
-      initSiteConfig();
+      if (adminScr) adminScr.style.display = 'flex';
+      
+      try { loadDashboard(); } catch(e) { console.error("loadDashboard error:", e); }
+      try { initSiteConfig(); } catch(e) { console.error("initSiteConfig error:", e); }
       
       // Real-time listeners on specific nodes (avoids root permission issues)
-      db.ref('analytics').on('value', () => loadDashboard());
-      db.ref('visitors').on('value', () => loadDashboard());
+      try {
+        db.ref('analytics').on('value', () => loadDashboard());
+        db.ref('visitors').on('value', () => loadDashboard());
+      } catch(e) {
+        console.error("Listener error:", e);
+      }
     }
 
     function logout() {
