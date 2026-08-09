@@ -720,20 +720,52 @@
 
     .detail-chip strong { color: var(--accent-red); }
 
+    /* Badge Pills & Icons System */
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 20px;
+      letter-spacing: 0.3px;
+      vertical-align: middle;
+      margin-left: 6px;
+    }
+
+    .badge-main {
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      color: #60a5fa;
+    }
+
+    .badge-sub {
+      background: rgba(168, 85, 247, 0.12);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      color: #c084fc;
+    }
+
+    .badge-verify {
+      background: rgba(234, 179, 8, 0.12);
+      border: 1px solid rgba(234, 179, 8, 0.3);
+      color: #facc15;
+    }
+
     .special-badge {
-      background: rgba(229, 9, 20, 0.18);
-      border: 1px solid rgba(229, 9, 20, 0.5);
+      background: rgba(229, 9, 20, 0.15);
+      border: 1px solid rgba(229, 9, 20, 0.4);
       color: #ff4757;
       font-size: 0.72rem;
       font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 12px;
+      padding: 3px 9px;
+      border-radius: 20px;
       margin-left: 6px;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.3px;
       display: inline-flex;
       align-items: center;
-      gap: 3px;
-      box-shadow: 0 0 10px rgba(229, 9, 20, 0.25);
+      gap: 4px;
+      box-shadow: 0 0 10px rgba(229, 9, 20, 0.2);
       vertical-align: middle;
     }
 
@@ -789,13 +821,29 @@
       display: flex;
       align-items: center;
       gap: 14px;
-      background: #0f1016;
-      border: 1px solid var(--border);
+      background: #0d0e14;
+      border: 1px solid rgba(255, 255, 255, 0.07);
       border-radius: 12px;
       padding: 12px 16px;
       cursor: grab;
       user-select: none;
-      transition: all 0.2s ease;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .portal-drag-item:hover {
+      border-color: rgba(255, 255, 255, 0.15);
+      background: #12141d;
+    }
+
+    .portal-drag-item.drag-over {
+      border-color: var(--accent-red);
+      background: rgba(229, 9, 20, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .portal-drag-item.dragging {
+      opacity: 0.3;
+      background: #181a24;
     }
 
     .portal-drag-item:active {
@@ -1164,23 +1212,31 @@
             <div class="menu-group-title">Navigation</div>
             
             <button class="nav-item active" id="nav-analysis" onclick="switchNavTab('analysis')">
-              <span class="nav-icon">📊</span>
-              <span>Analysis</span>
+              <span class="nav-icon">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+              </span>
+              <span>Analytics & Metrics</span>
             </button>
 
             <button class="nav-item" id="nav-manage" onclick="switchNavTab('manage')">
-              <span class="nav-icon">⚙️</span>
-              <span>Manage Portals</span>
+              <span class="nav-icon">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+              </span>
+              <span>Portal Manager</span>
             </button>
 
             <button class="nav-item" id="nav-users" onclick="switchNavTab('users')">
-              <span class="nav-icon">👥</span>
+              <span class="nav-icon">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              </span>
               <span>Users & Secret IDs</span>
             </button>
 
             <button class="nav-item" id="nav-security" onclick="switchNavTab('security')">
-              <span class="nav-icon">🔐</span>
-              <span>Security</span>
+              <span class="nav-icon">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+              </span>
+              <span>Security Config</span>
             </button>
           </div>
         </div>
@@ -1193,7 +1249,10 @@
               <div class="sidebar-user-role">Administrator</div>
             </div>
           </div>
-          <button class="logout-btn" title="Logout" onclick="logout()">Logout</button>
+          <button class="logout-btn" title="Logout" onclick="logout()">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:4px;"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+            Logout
+          </button>
         </div>
       </aside>
 
@@ -1202,15 +1261,23 @@
         <!-- Top App Bar -->
         <header class="app-topbar">
           <div class="topbar-left">
-            <button class="mobile-menu-btn" onclick="toggleMobileSidebar()">☰</button>
-            <div class="page-title" id="current-page-title">📊 Analytics & Click Intelligence</div>
+            <button class="mobile-menu-btn" onclick="toggleMobileSidebar()">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+            </button>
+            <div class="page-title" id="current-page-title">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px;"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+              Analytics & Click Intelligence
+            </div>
           </div>
           <div class="admin-actions">
-            <button class="refresh-btn" onclick="loadDashboard()">↻ Refresh</button>
+            <button class="refresh-btn" onclick="loadDashboard()">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle; margin-right:4px;"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+              Refresh
+            </button>
           </div>
         </header>
 
-        <!-- View 1: 📊 Analysis -->
+        <!-- View 1: Analytics -->
         <div id="view-analysis" class="tab-view active">
           <!-- Metric Stat Cards Grid -->
           <div class="stats-grid">
@@ -1260,7 +1327,10 @@
           <!-- Platform Clicks Leaderboard -->
           <div class="dashboard-section">
             <div class="section-header">
-              <div class="section-title">📊 Platform Clicks Leaderboard</div>
+              <div class="section-title">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px;"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                Platform Clicks Leaderboard
+              </div>
             </div>
             <div class="platform-list" id="platform-leaderboard">
               <div style="color:var(--text-muted); font-size:0.9rem;">Loading platform analytics...</div>
@@ -1268,26 +1338,38 @@
           </div>
         </div>
 
-        <!-- View 2: ⚙️ Manage -->
+        <!-- View 2: Manage Portals -->
         <div id="view-manage" class="tab-view">
           <div class="dashboard-section">
             <div class="section-header">
-              <div class="section-title">⚙️ Portal & App Manager (Live Edit & Drag Reorder)</div>
+              <div class="section-title">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px;"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                Portal & Website Manager
+              </div>
               <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                <button class="action-add-btn" onclick="openPortalModal('add', 'main')">➕ Add Main Portal</button>
-                <button class="action-add-btn" onclick="openPortalModal('add', 'sub')">➕ Add Sub-App</button>
+                <button class="action-add-btn" onclick="openPortalModal('add', 'main')">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  Add Main Portal
+                </button>
+                <button class="action-add-btn" onclick="openPortalModal('add', 'sub')">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  Add Sub-App
+                </button>
               </div>
             </div>
 
             <div class="portal-tab-bar">
-              <button class="portal-tab active" id="tab-all" onclick="switchPortalTab('all')">🌐 All Websites (<span id="count-all-portals">0</span>)</button>
-              <button class="portal-tab" id="tab-main" onclick="switchPortalTab('main')">📌 Main Grid (<span id="count-main-portals">0</span>)</button>
-              <button class="portal-tab" id="tab-sub" onclick="switchPortalTab('sub')">📱 Dropdown Menu (<span id="count-sub-apps">0</span>)</button>
+              <button class="portal-tab active" id="tab-all" onclick="switchPortalTab('all')">All Websites (<span id="count-all-portals">0</span>)</button>
+              <button class="portal-tab" id="tab-main" onclick="switchPortalTab('main')">Main Grid (<span id="count-main-portals">0</span>)</button>
+              <button class="portal-tab" id="tab-sub" onclick="switchPortalTab('sub')">Dropdown Menu (<span id="count-sub-apps">0</span>)</button>
             </div>
 
             <div class="portal-drag-notice">
-              <span>💡 <strong>Live Drag & Drop Enabled:</strong> Drag ☰ handle to reorder live. Click the <strong>⋮</strong> icon on any website to Edit Link, Icon, Name, Move section, or Delete.</span>
-              <button class="action-add-btn" style="background:#22c55e;" onclick="publishSiteConfig(true)">💾 Save All Config Live</button>
+              <span><strong>Live Reordering:</strong> Drag grip handles or use Up/Down controls to reorder. Options menu allows instant section transfer, editing, or deleting.</span>
+              <button class="action-add-btn" style="background:#22c55e;" onclick="publishSiteConfig(true)">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                Publish Config Live
+              </button>
             </div>
 
             <div id="manager-list-all" class="portal-manager-list"></div>
@@ -1732,22 +1814,36 @@
           delete item.needsVerification;
         }
         targetList.push(item);
+        renderPortalManager();
         publishSiteConfig(true);
       }
     }
 
     function renderManagerList(type, list, container) {
       if (list.length === 0) {
-        container.innerHTML = '<div style="color:var(--text-muted); padding:16px; text-align:center; font-size:0.88rem;">No portals added in this section yet. Click "+ Add" above.</div>';
+        container.innerHTML = '<div style="color:var(--text-muted); padding:24px; text-align:center; font-size:0.88rem;">No portals added in this section yet. Click "+ Add" above.</div>';
         return;
       }
+
+      const svgGrip = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="5" r="1" fill="currentColor"></circle><circle cx="9" cy="12" r="1" fill="currentColor"></circle><circle cx="9" cy="19" r="1" fill="currentColor"></circle><circle cx="15" cy="5" r="1" fill="currentColor"></circle><circle cx="15" cy="12" r="1" fill="currentColor"></circle><circle cx="15" cy="19" r="1" fill="currentColor"></circle></svg>`;
+      const svgUp = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>`;
+      const svgDown = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>`;
+      const svgEdit = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>`;
+      const svgSwap = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 8 16 13"></polyline><line x1="21" y1="8" x2="9" y2="8"></line><polyline points="8 21 3 16 8 11"></polyline><line x1="3" y1="16" x2="15" y2="16"></line></svg>`;
+      const svgTrash = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>`;
+      const svgDots = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1.5" fill="currentColor"></circle><circle cx="12" cy="5" r="1.5" fill="currentColor"></circle><circle cx="12" cy="19" r="1.5" fill="currentColor"></circle></svg>`;
 
       container.innerHTML = list.map((item) => {
         const itemType = item._type || type;
         const itemIdx = item._idx !== undefined ? item._idx : 0;
+
         const sectionBadge = itemType === 'main'
-          ? '<span class="special-badge" style="background:rgba(96, 165, 250, 0.15); border-color:rgba(96, 165, 250, 0.4); color:#60a5fa;">📌 Main Grid</span>'
-          : '<span class="special-badge" style="background:rgba(168, 85, 247, 0.15); border-color:rgba(168, 85, 247, 0.4); color:#c084fc;">📱 Dropdown</span>';
+          ? `<span class="badge-pill badge-main"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg> Main Grid</span>`
+          : `<span class="badge-pill badge-sub"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg> Dropdown Menu</span>`;
+
+        const verifyBadge = item.needsVerification
+          ? `<span class="badge-pill badge-verify"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg> Verify Required</span>`
+          : '';
 
         const maxLen = itemType === 'main' ? adminPortals.length : adminMoreApps.length;
 
@@ -1755,26 +1851,33 @@
           <div class="portal-drag-item" draggable="true" data-type="${itemType}" data-index="${itemIdx}"
                ondragstart="handleDragStart(event)" ondragover="handleDragOver(event)"
                ondrop="handleDrop(event)" ondragend="handleDragEnd(event)">
-            <div class="drag-handle" title="Drag to reorder">☰</div>
+            <div class="drag-handle" title="Drag to reorder">${svgGrip}</div>
             <img src="${item.logo}" class="portal-thumb" alt="${item.name}" onerror="this.src='https://www.google.com/s2/favicons?domain=${item.domain}&sz=128'">
+            
             <div class="portal-item-details">
               <div class="portal-item-name">
-                ${item.name}
+                <span class="item-title">${item.name}</span>
                 ${sectionBadge}
-                ${item.needsVerification ? '<span class="special-badge" style="background:rgba(234, 179, 8, 0.15); border-color:rgba(234, 179, 8, 0.4); color:#eab308;">Verify Badge</span>' : ''}
+                ${verifyBadge}
               </div>
-              <div class="portal-item-domain">${item.domain} — <a href="${item.url}" target="_blank" style="color:var(--text-muted); text-decoration:underline;" onclick="event.stopPropagation();">${item.url}</a></div>
+              <div class="portal-item-domain">${item.domain} — <a href="${item.url}" target="_blank" class="domain-link" onclick="event.stopPropagation();">${item.url}</a></div>
             </div>
 
-            <!-- Three Dots Action Popover -->
-            <div class="three-dots-wrapper" id="three-dots-${itemType}-${itemIdx}" onclick="event.stopPropagation();">
-              <button class="three-dots-btn" title="Options Menu" onclick="toggleThreeDotsMenu(event, '${itemType}', ${itemIdx})">⋮</button>
-              <div class="three-dots-menu">
-                <button class="three-dots-option" onclick="toggleThreeDotsMenu(null); openPortalModal('edit', '${itemType}', ${itemIdx});">✏️ Edit Details</button>
-                <button class="three-dots-option" onclick="toggleThreeDotsMenu(null); switchItemSection('${itemType}', ${itemIdx});">🔀 Move to ${itemType === 'main' ? 'Dropdown' : 'Main Grid'}</button>
-                <button class="three-dots-option" onclick="toggleThreeDotsMenu(null); movePortalItem('${itemType}', ${itemIdx}, -1);" ${itemIdx === 0 ? 'disabled style="opacity:0.3; cursor:default;"' : ''}>▲ Move Up</button>
-                <button class="three-dots-option" onclick="toggleThreeDotsMenu(null); movePortalItem('${itemType}', ${itemIdx}, 1);" ${itemIdx === maxLen - 1 ? 'disabled style="opacity:0.3; cursor:default;"' : ''}>▼ Move Down</button>
-                <button class="three-dots-option delete-opt" onclick="toggleThreeDotsMenu(null); deletePortalItem('${itemType}', ${itemIdx});">🗑️ Delete</button>
+            <!-- Action Controls Group -->
+            <div class="portal-item-actions" onclick="event.stopPropagation();">
+              <button class="btn-icon" title="Move Up" onclick="movePortalItem('${itemType}', ${itemIdx}, -1)" ${itemIdx === 0 ? 'disabled style="opacity:0.25; cursor:default;"' : ''}>${svgUp}</button>
+              <button class="btn-icon" title="Move Down" onclick="movePortalItem('${itemType}', ${itemIdx}, 1)" ${itemIdx === maxLen - 1 ? 'disabled style="opacity:0.25; cursor:default;"' : ''}>${svgDown}</button>
+              
+              <!-- Three Dots Popover -->
+              <div class="three-dots-wrapper" id="three-dots-${itemType}-${itemIdx}">
+                <button class="three-dots-btn" title="More Options" onclick="toggleThreeDotsMenu(event, '${itemType}', ${itemIdx})">${svgDots}</button>
+                <div class="three-dots-menu">
+                  <button class="three-dots-option" onclick="toggleThreeDotsMenu(null); openPortalModal('edit', '${itemType}', ${itemIdx});">${svgEdit} Edit Details</button>
+                  <button class="three-dots-option" onclick="toggleThreeDotsMenu(null); switchItemSection('${itemType}', ${itemIdx});">${svgSwap} Move to ${itemType === 'main' ? 'Dropdown Menu' : 'Main Grid'}</button>
+                  <button class="three-dots-option" onclick="toggleThreeDotsMenu(null); movePortalItem('${itemType}', ${itemIdx}, -1);" ${itemIdx === 0 ? 'disabled style="opacity:0.3; cursor:default;"' : ''}>${svgUp} Move Up</button>
+                  <button class="three-dots-option" onclick="toggleThreeDotsMenu(null); movePortalItem('${itemType}', ${itemIdx}, 1);" ${itemIdx === maxLen - 1 ? 'disabled style="opacity:0.3; cursor:default;"' : ''}>${svgDown} Move Down</button>
+                  <button class="three-dots-option delete-opt" onclick="toggleThreeDotsMenu(null); deletePortalItem('${itemType}', ${itemIdx});">${svgTrash} Delete Website</button>
+                </div>
               </div>
             </div>
           </div>
@@ -1782,41 +1885,66 @@
       }).join('');
     }
 
-    // HTML5 Drag and Drop Reordering Handlers
     function handleDragStart(e) {
-      dragSrcEl = e.currentTarget;
+      dragSrcEl = e.currentTarget.closest('.portal-drag-item');
+      if (!dragSrcEl) return;
+
       e.dataTransfer.effectAllowed = 'move';
-      e.dataTransfer.setData('text/html', e.currentTarget.innerHTML);
-      e.currentTarget.classList.add('dragging');
+      e.dataTransfer.setData('text/plain', JSON.stringify({
+        type: dragSrcEl.getAttribute('data-type'),
+        index: parseInt(dragSrcEl.getAttribute('data-index'), 10)
+      }));
+      dragSrcEl.classList.add('dragging');
     }
 
     function handleDragOver(e) {
       if (e.preventDefault) e.preventDefault();
       e.dataTransfer.dropEffect = 'move';
+      
+      const targetItem = e.currentTarget.closest('.portal-drag-item');
+      if (targetItem) {
+        document.querySelectorAll('.portal-drag-item').forEach(el => el.classList.remove('drag-over'));
+        targetItem.classList.add('drag-over');
+      }
       return false;
     }
 
     function handleDrop(e) {
+      if (e.preventDefault) e.preventDefault();
       if (e.stopPropagation) e.stopPropagation();
-      const dropTarget = e.currentTarget;
-      if (dragSrcEl && dragSrcEl !== dropTarget) {
-        const srcType = dragSrcEl.getAttribute('data-type');
-        const srcIdx = parseInt(dragSrcEl.getAttribute('data-index'), 10);
-        const targetType = dropTarget.getAttribute('data-type');
-        const targetIdx = parseInt(dropTarget.getAttribute('data-index'), 10);
 
-        if (srcType === targetType) {
-          const list = srcType === 'main' ? adminPortals : adminMoreApps;
-          const [movedItem] = list.splice(srcIdx, 1);
-          list.splice(targetIdx, 0, movedItem);
-          publishSiteConfig();
-        }
+      document.querySelectorAll('.portal-drag-item').forEach(el => el.classList.remove('drag-over', 'dragging'));
+
+      const dropTarget = e.currentTarget.closest('.portal-drag-item');
+      if (!dropTarget || !dragSrcEl) return false;
+
+      const srcType = dragSrcEl.getAttribute('data-type');
+      const srcIdx = parseInt(dragSrcEl.getAttribute('data-index'), 10);
+      const targetType = dropTarget.getAttribute('data-type');
+      const targetIdx = parseInt(dropTarget.getAttribute('data-index'), 10);
+
+      if (srcType === targetType && srcIdx !== targetIdx) {
+        const list = srcType === 'main' ? adminPortals : adminMoreApps;
+        const [movedItem] = list.splice(srcIdx, 1);
+        list.splice(targetIdx, 0, movedItem);
+
+        renderPortalManager();
+        publishSiteConfig();
+      } else if (srcType !== targetType) {
+        const srcList = srcType === 'main' ? adminPortals : adminMoreApps;
+        const targetList = targetType === 'main' ? adminPortals : adminMoreApps;
+
+        const [movedItem] = srcList.splice(srcIdx, 1);
+        targetList.splice(targetIdx, 0, movedItem);
+
+        renderPortalManager();
+        publishSiteConfig();
       }
       return false;
     }
 
     function handleDragEnd(e) {
-      document.querySelectorAll('.portal-drag-item').forEach(el => el.classList.remove('dragging'));
+      document.querySelectorAll('.portal-drag-item').forEach(el => el.classList.remove('dragging', 'drag-over'));
     }
 
     function movePortalItem(type, index, direction) {
@@ -1826,6 +1954,8 @@
         const temp = list[index];
         list[index] = list[targetIndex];
         list[targetIndex] = temp;
+        
+        renderPortalManager();
         publishSiteConfig();
       }
     }
@@ -1835,6 +1965,7 @@
       const itemName = list[index] ? list[index].name : 'Portal';
       if (confirm(`Are you sure you want to delete "${itemName}"?`)) {
         list.splice(index, 1);
+        renderPortalManager();
         publishSiteConfig();
       }
     }
