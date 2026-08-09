@@ -658,6 +658,7 @@
 
     // Custom configured layout order by user
     const portals = [
+      { name: "TALLENTEX 2027 Tracker", domain: "Oct 25, 2026 Target", url: "tallentex.html", logo: "favicon.png" },
       { name: "PW Thor", domain: "pwthor.live", url: "https://pwthor.live/", logo: "https://www.google.com/s2/favicons?domain=pwthor.live&sz=128" },
       { name: "Study Rays", domain: "studyrays.cc", url: "https://studyrays.cc/", logo: "https://files.catbox.moe/2i70nr.png", needsVerification: true },
       { name: "Study Stark", domain: "studystark.in", url: "https://studystark.in/", logo: "https://studystark.in/logo.png" },
@@ -727,21 +728,29 @@
 
     const overlay = document.getElementById('loading-overlay');
 
-    // Reset loading overlay when returning to page via Back button on mobile
-    window.addEventListener('pageshow', (event) => {
-      if (overlay) {
-        overlay.classList.remove('active');
-      }
-    });
+    function clearOverlay() {
+      if (overlay) overlay.classList.remove('active');
+    }
+
+    // Fail-safe cleanup for mobile tab switches, back button, and focus changes
+    window.addEventListener('pageshow', clearOverlay);
+    window.addEventListener('focus', clearOverlay);
+    window.addEventListener('blur', clearOverlay);
+    window.addEventListener('pagehide', clearOverlay);
+    document.addEventListener('visibilitychange', clearOverlay);
 
     function openPortal(url, name) {
       if (name) trackClick(name);
-      overlay.classList.add('active');
+      if (overlay) overlay.classList.add('active');
       
       setTimeout(() => {
+        // Remove loading overlay BEFORE opening new tab so tab return is 100% clean on mobile
+        clearOverlay();
         window.open(url, '_blank');
-        overlay.classList.remove('active');
-      }, 800);
+      }, 700);
+
+      // Hard safety timer reset for mobile browsers that delay execution
+      setTimeout(clearOverlay, 1200);
     }
 
     function render() {
