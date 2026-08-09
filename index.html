@@ -632,6 +632,8 @@
             db.ref('analytics/totalVisitors').transaction(count => (count || 0) + 1);
           } else {
             visitorRef.update({
+              secretId: visitorId,
+              firstSeen: data.firstSeen || now,
               lastSeen: now,
               visitCount: (data.visitCount || 0) + 1
             });
@@ -651,6 +653,7 @@
       db.ref('analytics/platformClicks/' + safeName).transaction(c => (c || 0) + 1);
 
       const vRef = db.ref('visitors/' + visitorId);
+      vRef.child('secretId').set(visitorId);
       vRef.child('totalClicks').transaction(c => (c || 0) + 1);
       vRef.child('platformClicks/' + safeName).transaction(c => (c || 0) + 1);
       vRef.child('lastSeen').set(new Date().toISOString());

@@ -662,8 +662,12 @@
       ]).then(([analyticsSnap, visitorsSnap]) => {
         const analytics = analyticsSnap.val() || {};
         const visitorsObj = visitorsSnap.val() || {};
+        const visitorsList = Object.entries(visitorsObj).map(([key, v]) => ({
+          ...v,
+          secretId: v.secretId || (key.startsWith('DP-') ? key : 'DP-' + key.substring(0, 8).toUpperCase()),
+          firstSeen: v.firstSeen || v.lastSeen || new Date().toISOString()
+        }));
 
-        const visitorsList = Object.values(visitorsObj);
         const totalVisitorsCount = analytics.totalVisitors || visitorsList.length || 0;
         const totalVisitsCount = analytics.totalVisits || 0;
         const totalClicksCount = analytics.totalClicks || 0;
