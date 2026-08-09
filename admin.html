@@ -532,6 +532,18 @@
         </div>
 
         <div class="stat-card">
+          <div class="stat-label">Shared Link Viewers</div>
+          <div class="stat-value" id="stat-share-visits">0</div>
+          <div class="stat-sub">Arrived via /share link</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Total Shares Generated</div>
+          <div class="stat-value" id="stat-total-shares">0</div>
+          <div class="stat-sub" id="stat-shares-sub">Telegram/WhatsApp/Copy</div>
+        </div>
+
+        <div class="stat-card">
           <div class="stat-label">Avg Visits / Visitor</div>
           <div class="stat-value" id="stat-avg-visits">0.0</div>
           <div class="stat-sub">Frequency of return</div>
@@ -671,10 +683,20 @@
         const totalVisitorsCount = analytics.totalVisitors || visitorsList.length || 0;
         const totalVisitsCount = analytics.totalVisits || 0;
         const totalClicksCount = analytics.totalClicks || 0;
+        const shareLinkVisitsCount = analytics.shareLinkVisits || 0;
+        const totalSharesCount = analytics.totalShares || 0;
+        const shareClicksObj = analytics.shareClicks || {};
 
         // Stat Cards Calculations
         document.getElementById('stat-visitors').textContent = totalVisitorsCount;
         document.getElementById('stat-visits').textContent = totalVisitsCount;
+        document.getElementById('stat-share-visits').textContent = shareLinkVisitsCount;
+        document.getElementById('stat-total-shares').textContent = totalSharesCount;
+
+        const tgShares = shareClicksObj.telegram || 0;
+        const waShares = shareClicksObj.whatsapp || 0;
+        const copyShares = shareClicksObj.copy || 0;
+        document.getElementById('stat-shares-sub').textContent = `TG: ${tgShares} | WA: ${waShares} | Copy: ${copyShares}`;
         
         const avgVisits = totalVisitorsCount > 0 ? (totalVisitsCount / totalVisitorsCount).toFixed(1) : '0.0';
         document.getElementById('stat-avg-visits').textContent = avgVisits;
