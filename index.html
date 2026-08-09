@@ -1033,19 +1033,25 @@
     let moreApps = [ ...defaultMoreApps ];
 
     // Live Sync with Firebase Realtime Database
+    // Always call render() — use Firebase data if present, else fall back to defaults
     if (typeof db !== 'undefined') {
       db.ref('siteConfig').on('value', (snapshot) => {
         const config = snapshot.val();
-        if (config) {
-          if (Array.isArray(config.portals) && config.portals.length > 0) {
-            portals = config.portals;
-          }
-          if (Array.isArray(config.moreApps) && config.moreApps.length > 0) {
-            moreApps = config.moreApps;
-          }
-          render();
+        if (config && Array.isArray(config.portals) && config.portals.length > 0) {
+          portals = config.portals;
+        } else {
+          portals = [ ...defaultPortals ];
         }
+        if (config && Array.isArray(config.moreApps) && config.moreApps.length > 0) {
+          moreApps = config.moreApps;
+        } else {
+          moreApps = [ ...defaultMoreApps ];
+        }
+        render();
       });
+    } else {
+      // Firebase unavailable — render with hardcoded defaults immediately
+      render();
     }
 
     // Essential images to preload for rapid intro fade out
