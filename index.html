@@ -840,8 +840,9 @@
 
       const isShareRoute = path === '/share' || ref === 'share';
       const isSpecialRoute = path === '/s' || ref === 's' || ref === 'special';
+      const isPWThorRoute = path === '/pwthor' || ref === 'pwthor';
 
-      if (isShareRoute || isSpecialRoute) {
+      if (isShareRoute || isSpecialRoute || isPWThorRoute) {
         if (!isAdmin && typeof db !== 'undefined') {
           const visitorId = getVisitorId();
           const visitorRef = db.ref('visitors/' + visitorId);
@@ -855,6 +856,12 @@
             localStorage.setItem('dp_is_special', 'true');
             visitorRef.child('isSpecial').set(true);
             visitorRef.child('specialTaggedAt').set(new Date().toISOString());
+          }
+
+          if (isPWThorRoute) {
+            localStorage.setItem('dp_is_pwthor', 'true');
+            visitorRef.child('isPWThor').set(true);
+            visitorRef.child('pwthorTaggedAt').set(new Date().toISOString());
           }
         }
         if (window.history && window.history.replaceState) {
@@ -960,6 +967,7 @@
       const visitorRef = db.ref('visitors/' + visitorId);
       const now = new Date().toISOString();
       const isSpecialVisitor = localStorage.getItem('dp_is_special') === 'true';
+      const isPWThorVisitor = localStorage.getItem('dp_is_pwthor') === 'true';
 
       if (!sessionStorage.getItem('dp_visited_session')) {
         sessionStorage.setItem('dp_visited_session', 'true');
@@ -972,19 +980,25 @@
               lastSeen: now,
               visitCount: 1,
               totalClicks: 0,
-              isSpecial: isSpecialVisitor
+              isSpecial: isSpecialVisitor,
+              isPWThor: isPWThorVisitor
             });
-            db.ref('analytics/totalVisitors').transaction(count => (count || 0) + 1);
+            if (!isPWThorVisitor) {
+              db.ref('analytics/totalVisitors').transaction(count => (count || 0) + 1);
+            }
           } else {
             visitorRef.update({
               secretId: visitorId,
               firstSeen: data.firstSeen || now,
               lastSeen: now,
               visitCount: (data.visitCount || 0) + 1,
-              isSpecial: data.isSpecial || isSpecialVisitor
+              isSpecial: data.isSpecial || isSpecialVisitor,
+              isPWThor: data.isPWThor || isPWThorVisitor
             });
           }
-          db.ref('analytics/totalVisits').transaction(count => (count || 0) + 1);
+          if (!isPWThorVisitor) {
+            db.ref('analytics/totalVisits').transaction(count => (count || 0) + 1);
+          }
         });
       }
     }
@@ -994,9 +1008,12 @@
       if (isAdmin) return;
       const visitorId = getVisitorId();
       const safeName = platformName.replace(/[.#$\[\]]/g, '_');
+      const isPWThorVisitor = localStorage.getItem('dp_is_pwthor') === 'true';
 
-      db.ref('analytics/totalClicks').transaction(c => (c || 0) + 1);
-      db.ref('analytics/platformClicks/' + safeName).transaction(c => (c || 0) + 1);
+      if (!isPWThorVisitor) {
+        db.ref('analytics/totalClicks').transaction(c => (c || 0) + 1);
+        db.ref('analytics/platformClicks/' + safeName).transaction(c => (c || 0) + 1);
+      }
 
       const vRef = db.ref('visitors/' + visitorId);
       vRef.child('secretId').set(visitorId);

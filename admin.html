@@ -752,6 +752,13 @@
       color: #facc15;
     }
 
+    .badge-pwthor {
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #f59e0b;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.25);
+    }
+
     .special-badge {
       background: rgba(229, 9, 20, 0.15);
       border: 1px solid rgba(229, 9, 20, 0.4);
@@ -2163,11 +2170,12 @@
 
             if (!breakDownChips) breakDownChips = '<div style="color:var(--text-muted); font-size:0.8rem;">No clicks registered for this visitor yet.</div>';
 
-            const specialBadgeHTML = v.isSpecial ? '<span class="special-badge">⭐ SPECIAL</span>' : '';
+            const specialBadgeHTML = v.isSpecial ? '<span class="special-badge"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> SPECIAL</span>' : '';
+            const pwthorBadgeHTML = v.isPWThor ? '<span class="badge-pill badge-pwthor"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg> PW THOR</span>' : '';
 
             tableHTML += `
               <tr>
-                <td><span class="secret-id-badge">${v.secretId || 'N/A'}</span>${specialBadgeHTML}</td>
+                <td><span class="secret-id-badge">${v.secretId || 'N/A'}</span>${specialBadgeHTML}${pwthorBadgeHTML}</td>
                 <td>${formatDate(v.firstSeen)}</td>
                 <td>${formatDate(v.lastSeen)}</td>
                 <td><strong>${v.visitCount || 1}</strong></td>
