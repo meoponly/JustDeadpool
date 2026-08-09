@@ -483,6 +483,23 @@
     }
 
     .detail-chip strong { color: var(--accent-red); }
+
+    .special-badge {
+      background: rgba(229, 9, 20, 0.18);
+      border: 1px solid rgba(229, 9, 20, 0.5);
+      color: #ff4757;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 12px;
+      margin-left: 6px;
+      letter-spacing: 0.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      box-shadow: 0 0 10px rgba(229, 9, 20, 0.25);
+      vertical-align: middle;
+    }
   </style>
 </head>
 <body>
@@ -529,6 +546,12 @@
           <div class="stat-label">Total Visits</div>
           <div class="stat-value" id="stat-visits">0</div>
           <div class="stat-sub">Page load sessions</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Special Link Viewers (/s)</div>
+          <div class="stat-value" id="stat-special-visits">0</div>
+          <div class="stat-sub">Arrived via /s link</div>
         </div>
 
         <div class="stat-card">
@@ -684,12 +707,14 @@
         const totalVisitsCount = analytics.totalVisits || 0;
         const totalClicksCount = analytics.totalClicks || 0;
         const shareLinkVisitsCount = analytics.shareLinkVisits || 0;
+        const specialLinkVisitsCount = analytics.specialLinkVisits || 0;
         const totalSharesCount = analytics.totalShares || 0;
         const shareClicksObj = analytics.shareClicks || {};
 
         // Stat Cards Calculations
         document.getElementById('stat-visitors').textContent = totalVisitorsCount;
         document.getElementById('stat-visits').textContent = totalVisitsCount;
+        document.getElementById('stat-special-visits').textContent = specialLinkVisitsCount;
         document.getElementById('stat-share-visits').textContent = shareLinkVisitsCount;
         document.getElementById('stat-total-shares').textContent = totalSharesCount;
 
@@ -750,9 +775,11 @@
 
             if (!breakDownChips) breakDownChips = '<div style="color:var(--text-muted); font-size:0.8rem;">No clicks registered for this visitor yet.</div>';
 
+            const specialBadgeHTML = v.isSpecial ? '<span class="special-badge">⭐ SPECIAL</span>' : '';
+
             tableHTML += `
               <tr>
-                <td><span class="secret-id-badge">${v.secretId || 'N/A'}</span></td>
+                <td><span class="secret-id-badge">${v.secretId || 'N/A'}</span>${specialBadgeHTML}</td>
                 <td>${formatDate(v.firstSeen)}</td>
                 <td>${formatDate(v.lastSeen)}</td>
                 <td><strong>${v.visitCount || 1}</strong></td>

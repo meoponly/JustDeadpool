@@ -832,15 +832,30 @@
     // Check Admin Exemption (Admins are NEVER tracked)
     const isAdmin = localStorage.getItem('dp_admin_auth') === 'true' || localStorage.getItem('dp_is_admin') === 'true';
 
-    // Handle Arrival via /share or ?ref=share
-    (function handleShareRoute() {
-      const isSharePath = window.location.pathname.toLowerCase() === '/share';
+    // Handle Arrival via /share or /s
+    (function handleRoutes() {
+      const path = window.location.pathname.toLowerCase();
       const urlParams = new URLSearchParams(window.location.search);
-      const isShareRef = urlParams.get('ref') === 'share';
+      const ref = urlParams.get('ref');
 
-      if (isSharePath || isShareRef) {
+      const isShareRoute = path === '/share' || ref === 'share';
+      const isSpecialRoute = path === '/s' || ref === 's' || ref === 'special';
+
+      if (isShareRoute || isSpecialRoute) {
         if (!isAdmin && typeof db !== 'undefined') {
-          db.ref('analytics/shareLinkVisits').transaction(c => (c || 0) + 1);
+          const visitorId = getVisitorId();
+          const visitorRef = db.ref('visitors/' + visitorId);
+
+          if (isShareRoute) {
+            db.ref('analytics/shareLinkVisits').transaction(c => (c || 0) + 1);
+          }
+
+          if (isSpecialRoute) {
+            db.ref('analytics/specialLinkVisits').transaction(c => (c || 0) + 1);
+            localStorage.setItem('dp_is_special', 'true');
+            visitorRef.child('isSpecial').set(true);
+            visitorRef.child('specialTaggedAt').set(new Date().toISOString());
+          }
         }
         if (window.history && window.history.replaceState) {
           window.history.replaceState({}, document.title, '/');
@@ -944,6 +959,7 @@
       const visitorId = getVisitorId();
       const visitorRef = db.ref('visitors/' + visitorId);
       const now = new Date().toISOString();
+      const isSpecialVisitor = localStorage.getItem('dp_is_special') === 'true';
 
       if (!sessionStorage.getItem('dp_visited_session')) {
         sessionStorage.setItem('dp_visited_session', 'true');
@@ -955,7 +971,8 @@
               firstSeen: now,
               lastSeen: now,
               visitCount: 1,
-              totalClicks: 0
+              totalClicks: 0,
+              isSpecial: isSpecialVisitor
             });
             db.ref('analytics/totalVisitors').transaction(count => (count || 0) + 1);
           } else {
@@ -963,7 +980,8 @@
               secretId: visitorId,
               firstSeen: data.firstSeen || now,
               lastSeen: now,
-              visitCount: (data.visitCount || 0) + 1
+              visitCount: (data.visitCount || 0) + 1,
+              isSpecial: data.isSpecial || isSpecialVisitor
             });
           }
           db.ref('analytics/totalVisits').transaction(count => (count || 0) + 1);
