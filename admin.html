@@ -760,14 +760,12 @@
       z-index: 9999;
       opacity: 0;
       visibility: hidden;
-      pointer-events: none;
       transition: all 0.25s ease;
     }
 
     .portal-modal-overlay.active {
       opacity: 1;
       visibility: visible;
-      pointer-events: auto;
     }
 
     .portal-modal-box {
@@ -1128,22 +1126,16 @@
     }
 
     function showAdmin() {
-      const authScr = document.getElementById('auth-screen');
-      const adminScr = document.getElementById('admin-screen');
-      if (authScr) authScr.style.display = 'none';
+      document.getElementById('auth-screen').style.display = 'none';
       document.body.style.alignItems = 'flex-start';
-      if (adminScr) adminScr.style.display = 'flex';
-      
-      try { loadDashboard(); } catch(e) { console.error("loadDashboard error:", e); }
-      try { initSiteConfig(); } catch(e) { console.error("initSiteConfig error:", e); }
+      const adminScreen = document.getElementById('admin-screen');
+      adminScreen.style.display = 'flex';
+      loadDashboard();
+      initSiteConfig();
       
       // Real-time listeners on specific nodes (avoids root permission issues)
-      try {
-        db.ref('analytics').on('value', () => loadDashboard());
-        db.ref('visitors').on('value', () => loadDashboard());
-      } catch(e) {
-        console.error("Listener error:", e);
-      }
+      db.ref('analytics').on('value', () => loadDashboard());
+      db.ref('visitors').on('value', () => loadDashboard());
     }
 
     function logout() {
@@ -1192,7 +1184,6 @@
 
     let adminPortals = [];
     let adminMoreApps = [];
-    let activePortalTab = 'main';
     let dragSrcEl = null;
 
     // Load and Sync Site Configuration from Firebase
