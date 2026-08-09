@@ -1032,26 +1032,28 @@
     let portals = [ ...defaultPortals ];
     let moreApps = [ ...defaultMoreApps ];
 
+    function ensureArray(val, fallback) {
+      if (!val) return [ ...fallback ];
+      if (Array.isArray(val)) {
+        return val.length > 0 ? val : [ ...fallback ];
+      }
+      if (typeof val === 'object') {
+        const vals = Object.values(val);
+        return vals.length > 0 ? vals : [ ...fallback ];
+      }
+      return [ ...fallback ];
+    }
+
     // Live Sync with Firebase Realtime Database
-    // Always call render() — use Firebase data if present, else fall back to defaults
     if (typeof db !== 'undefined') {
       db.ref('siteConfig').on('value', (snapshot) => {
         const config = snapshot.val();
-        if (config && Array.isArray(config.portals) && config.portals.length > 0) {
-          portals = config.portals;
-        } else {
-          portals = [ ...defaultPortals ];
+        if (config) {
+          portals = ensureArray(config.portals, defaultPortals);
+          moreApps = ensureArray(config.moreApps, defaultMoreApps);
+          render();
         }
-        if (config && Array.isArray(config.moreApps) && config.moreApps.length > 0) {
-          moreApps = config.moreApps;
-        } else {
-          moreApps = [ ...defaultMoreApps ];
-        }
-        render();
       });
-    } else {
-      // Firebase unavailable — render with hardcoded defaults immediately
-      render();
     }
 
     // Essential images to preload for rapid intro fade out

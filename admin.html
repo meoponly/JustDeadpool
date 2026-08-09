@@ -971,7 +971,6 @@
         <div class="section-header">
           <div class="section-title">⚙️ Portal & App Manager (Live Edit & Drag Reorder)</div>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <button class="action-add-btn" onclick="resetToDefaults()" style="background:#6b7280;">↺ Reset Defaults</button>
             <button class="action-add-btn" onclick="openPortalModal('add', 'main')">➕ Add Main Portal</button>
             <button class="action-add-btn" onclick="openPortalModal('add', 'sub')">➕ Add Sub-App</button>
           </div>
@@ -1102,36 +1101,7 @@
     const PASSWORD = 'meoponly';
     const LS_KEY = 'dp_admin_auth';
 
-    // ── Portal Config Data (declared BEFORE auto-login so initSiteConfig can use them) ──
-    const defaultPortalsList = [
-      { name: "PW Thor", domain: "pwthor.live", url: "https://pwthor.live/", logo: "https://www.google.com/s2/favicons?domain=pwthor.live&sz=128" },
-      { name: "Study Rays", domain: "studyrays.cc", url: "https://studyrays.cc/", logo: "https://files.catbox.moe/2i70nr.png", needsVerification: true },
-      { name: "Study Stark", domain: "studystark.in", url: "https://studystark.in/", logo: "https://studystark.in/logo.png" },
-      { name: "Ved Study", domain: "vedstudy.com", url: "http://vedstudy.com/", logo: "https://www.google.com/s2/favicons?domain=vedstudy.com&sz=128", needsVerification: true },
-      { name: "PW 4 Free", domain: "pw4free.in", url: "https://pw4free.in/", logo: "https://www.google.com/s2/favicons?domain=pw4free.in&sz=128" },
-      { name: "PW Jarvis", domain: "pwjarvis.com", url: "https://www.pwjarvis.com/", logo: "https://www.google.com/s2/favicons?domain=pwjarvis.com&sz=128" },
-      { name: "Study Panda", domain: "studypanda.site", url: "http://studypanda.site/", logo: "https://www.google.com/s2/favicons?domain=studypanda.site&sz=128" },
-      { name: "Rare Study", domain: "rarestudy.in", url: "https://rarestudy.in/", logo: "https://files.catbox.moe/sso18v.jpg", needsVerification: true },
-      { name: "Fake Ratna", domain: "studyratna.cc", url: "https://studyratna.cc/", logo: "https://files.catbox.moe/tl1on1.jpg", needsVerification: true },
-      { name: "AS Multiverse", domain: "asmultiverse.in", url: "https://asmultiverse.in/", logo: "https://asmultiverse.in/favicon.ico", needsVerification: true },
-      { name: "Delta Study", domain: "deltastudy.site", url: "https://deltastudy.site/", logo: "https://www.google.com/s2/favicons?domain=deltastudy.site&sz=128" }
-    ];
-
-    const defaultMoreAppsList = [
-      { name: "StudySpark", domain: "thestudyspark.site", url: "https://thestudyspark.site/", logo: "https://files.catbox.moe/no5ym9.jpg" },
-      { name: "Prime Study", domain: "primestudy.site", url: "https://primestudy.site", logo: "https://i.ibb.co/Xr6bD91N/IMG-20260726-184741-330.jpg" },
-      { name: "Study Bee", domain: "studybeepro.site", url: "https://studybeepro.site/", logo: "https://i.ibb.co/s9QQQZhb/IMG-20260726-185202-057.jpg" },
-      { name: "Study Parcham", domain: "pw.studyparcham.in", url: "https://pw.studyparcham.in/", logo: "https://files.catbox.moe/hycy9z.jpg" },
-      { name: "PW Sphere", domain: "pwsphere.vercel.app", url: "https://pwsphere.vercel.app/", logo: "https://pwsphere.vercel.app/favicon.ico" },
-      { name: "MTARIIUS", domain: "mtaiirus.site", url: "https://mtaiirus.site/", logo: "https://files.catbox.moe/0o6ew5.jpg" }
-    ];
-
-    let adminPortals = [];
-    let adminMoreApps = [];
-    let dragSrcEl = null;
-    let activePortalTab = 'all';
-
-    // Auto Login Check — runs AFTER all declarations above
+    // Auto Login Check
     (function() {
       if (localStorage.getItem(LS_KEY) === 'true') {
         showAdmin();
@@ -1188,33 +1158,70 @@
       return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     }
 
+    // Default Portal Config Data
+    const defaultPortalsList = [
+      { name: "PW Thor", domain: "pwthor.live", url: "https://pwthor.live/", logo: "https://www.google.com/s2/favicons?domain=pwthor.live&sz=128" },
+      { name: "Study Rays", domain: "studyrays.cc", url: "https://studyrays.cc/", logo: "https://files.catbox.moe/2i70nr.png", needsVerification: true },
+      { name: "Study Stark", domain: "studystark.in", url: "https://studystark.in/", logo: "https://studystark.in/logo.png" },
+      { name: "Ved Study", domain: "vedstudy.com", url: "http://vedstudy.com/", logo: "https://www.google.com/s2/favicons?domain=vedstudy.com&sz=128", needsVerification: true },
+      { name: "PW 4 Free", domain: "pw4free.in", url: "https://pw4free.in/", logo: "https://www.google.com/s2/favicons?domain=pw4free.in&sz=128" },
+      { name: "PW Jarvis", domain: "pwjarvis.com", url: "https://www.pwjarvis.com/", logo: "https://www.google.com/s2/favicons?domain=pwjarvis.com&sz=128" },
+      { name: "Study Panda", domain: "studypanda.site", url: "http://studypanda.site/", logo: "https://www.google.com/s2/favicons?domain=studypanda.site&sz=128" },
+      { name: "Rare Study", domain: "rarestudy.in", url: "https://rarestudy.in/", logo: "https://files.catbox.moe/sso18v.jpg", needsVerification: true },
+      { name: "Fake Ratna", domain: "studyratna.cc", url: "https://studyratna.cc/", logo: "https://files.catbox.moe/tl1on1.jpg", needsVerification: true },
+      { name: "AS Multiverse", domain: "asmultiverse.in", url: "https://asmultiverse.in/", logo: "https://asmultiverse.in/favicon.ico", needsVerification: true },
+      { name: "Delta Study", domain: "deltastudy.site", url: "https://deltastudy.site/", logo: "https://www.google.com/s2/favicons?domain=deltastudy.site&sz=128" }
+    ];
+
+    const defaultMoreAppsList = [
+      { name: "StudySpark", domain: "thestudyspark.site", url: "https://thestudyspark.site/", logo: "https://files.catbox.moe/no5ym9.jpg" },
+      { name: "Prime Study", domain: "primestudy.site", url: "https://primestudy.site", logo: "https://i.ibb.co/Xr6bD91N/IMG-20260726-184741-330.jpg" },
+      { name: "Study Bee", domain: "studybeepro.site", url: "https://studybeepro.site/", logo: "https://i.ibb.co/s9QQQZhb/IMG-20260726-185202-057.jpg" },
+      { name: "Study Parcham", domain: "pw.studyparcham.in", url: "https://pw.studyparcham.in/", logo: "https://files.catbox.moe/hycy9z.jpg" },
+      { name: "PW Sphere", domain: "pwsphere.vercel.app", url: "https://pwsphere.vercel.app/", logo: "https://pwsphere.vercel.app/favicon.ico" },
+      { name: "MTARIIUS", domain: "mtaiirus.site", url: "https://mtaiirus.site/", logo: "https://files.catbox.moe/0o6ew5.jpg" }
+    ];
+
+    let adminPortals = [];
+    let adminMoreApps = [];
+    let dragSrcEl = null;
+
+    function ensureArray(val, fallback) {
+      if (!val) return [ ...fallback ];
+      if (Array.isArray(val)) {
+        return val.length > 0 ? val : [ ...fallback ];
+      }
+      if (typeof val === 'object') {
+        const vals = Object.values(val);
+        return vals.length > 0 ? vals : [ ...fallback ];
+      }
+      return [ ...fallback ];
+    }
+
     // Load and Sync Site Configuration from Firebase
     function initSiteConfig() {
-      db.ref('siteConfig').on('value', (snapshot) => {
-        const data = snapshot.val();
-
-        // Use Firebase data if valid, otherwise fall back to hardcoded defaults
-        const hasPortals = data && Array.isArray(data.portals) && data.portals.length > 0;
-        const hasMoreApps = data && Array.isArray(data.moreApps) && data.moreApps.length > 0;
-
-        adminPortals = hasPortals ? data.portals : [ ...defaultPortalsList ];
-        adminMoreApps = hasMoreApps ? data.moreApps : [ ...defaultMoreAppsList ];
-
-        // If Firebase is missing data, write defaults now so the live site gets them
-        if (!hasPortals || !hasMoreApps) {
-          publishSiteConfig();
-        }
-
-        renderPortalManager();
-      });
-    }
-
-    function resetToDefaults() {
-      if (!confirm('Reset all portals & apps to the original default list? This will overwrite any custom changes.')) return;
+      // Immediate default initialization so list renders instantly
       adminPortals = [ ...defaultPortalsList ];
       adminMoreApps = [ ...defaultMoreAppsList ];
-      publishSiteConfig(true);
+      renderPortalManager();
+
+      if (typeof db !== 'undefined') {
+        db.ref('siteConfig').on('value', (snapshot) => {
+          const data = snapshot.val();
+          if (data) {
+            adminPortals = ensureArray(data.portals, defaultPortalsList);
+            adminMoreApps = ensureArray(data.moreApps, defaultMoreAppsList);
+          } else {
+            adminPortals = [ ...defaultPortalsList ];
+            adminMoreApps = [ ...defaultMoreAppsList ];
+            publishSiteConfig();
+          }
+          renderPortalManager();
+        });
+      }
     }
+
+    let activePortalTab = 'all';
 
     function switchPortalTab(tab) {
       activePortalTab = tab;
