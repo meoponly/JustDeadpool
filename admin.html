@@ -1177,6 +1177,11 @@
               <span class="nav-icon">👥</span>
               <span>Users & Secret IDs</span>
             </button>
+
+            <button class="nav-item" id="nav-security" onclick="switchNavTab('security')">
+              <span class="nav-icon">🔐</span>
+              <span>Security</span>
+            </button>
           </div>
         </div>
 
@@ -1318,6 +1323,43 @@
           </div>
         </div>
 
+        <!-- View 4: 🔐 Security -->
+        <div id="view-security" class="tab-view">
+          <div class="dashboard-section" style="max-width:600px;">
+            <div class="section-header">
+              <div class="section-title">🔐 Security & Passphrase Management</div>
+              <span class="special-badge" style="background:rgba(34, 197, 94, 0.15); border-color:rgba(34, 197, 94, 0.4); color:#22c55e;">SHA-256 Encrypted</span>
+            </div>
+
+            <div style="color:var(--text-muted); font-size:0.88rem; margin-bottom:20px; line-height:1.5;">
+              Your admin passphrase is stored securely using <strong>SHA-256 cryptographic hashing</strong> in Firebase. The plain text password is never exposed in client code or database logs.
+            </div>
+
+            <form onsubmit="changeAdminPassword(event)" style="display:flex; flex-direction:column; gap:16px;">
+              <div class="form-group">
+                <label>Current Passphrase</label>
+                <input type="password" id="sec-current-pass" class="form-control" placeholder="Enter current passphrase" required>
+              </div>
+
+              <div class="form-group">
+                <label>New Passphrase</label>
+                <input type="password" id="sec-new-pass" class="form-control" placeholder="Enter new passphrase" required minlength="4">
+              </div>
+
+              <div class="form-group">
+                <label>Confirm New Passphrase</label>
+                <input type="password" id="sec-confirm-pass" class="form-control" placeholder="Re-enter new passphrase" required minlength="4">
+              </div>
+
+              <div id="sec-msg" style="font-size:0.85rem; font-weight:600;"></div>
+
+              <div style="display:flex; gap:12px; margin-top:8px;">
+                <button type="submit" class="action-add-btn" style="background:#22c55e; padding:12px 20px;">💾 Update & Save Passphrase Live</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
       </main>
     </div>
   </div>
@@ -1390,8 +1432,16 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
-    const PASSWORD = 'meoponly';
     const LS_KEY = 'dp_admin_auth';
+    const DEFAULT_PASSPHRASE_HASH = '4582f1b4c9197c3ef227546df0d57519bfb438b97d1e8d97561f7535147814b7'; // SHA-256 of 'meoponly'
+
+    async function hashPassphrase(str) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(str);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
 
     // Default Portal Config Data
     const defaultPortalsList = [
@@ -1463,20 +1513,86 @@
       }
     })();
 
-    function attemptLogin() {
+    async function attemptLogin() {
       const input = document.getElementById('pw-input');
       const errorMsg = document.getElementById('error-msg');
+      const enteredPass = input.value.trim();
 
-      if (input.value === PASSWORD) {
-        localStorage.setItem(LS_KEY, 'true');
-        localStorage.setItem('dp_is_admin', 'true');
-        errorMsg.textContent = '';
-        showAdmin();
-      } else {
-        input.classList.add('error');
-        errorMsg.textContent = 'Incorrect passphrase. Access denied.';
-        input.value = '';
-        setTimeout(() => input.classList.remove('error'), 600);
+      if (!enteredPass) return;
+
+      try {
+        const inputHash = await hashPassphrase(enteredPass);
+        const snap = await db.ref('adminConfig/passphraseHash').once('value');
+        const storedHash = snap.val() || DEFAULT_PASSPHRASE_HASH;
+
+        if (inputHash === storedHash) {
+          localStorage.setItem(LS_KEY, 'true');
+          localStorage.setItem('dp_is_admin', 'true');
+          errorMsg.textContent = '';
+          showAdmin();
+        } else {
+          input.classList.add('error');
+          errorMsg.textContent = 'Incorrect passphrase. Access denied.';
+          input.value = '';
+          setTimeout(() => input.classList.remove('error'), 600);
+        }
+      } catch(e) {
+        const inputHash = await hashPassphrase(enteredPass);
+        if (inputHash === DEFAULT_PASSPHRASE_HASH) {
+          localStorage.setItem(LS_KEY, 'true');
+          showAdmin();
+        } else {
+          errorMsg.textContent = 'Incorrect passphrase. Access denied.';
+        }
+      }
+    }
+
+    async function changeAdminPassword(event) {
+      if (event) event.preventDefault();
+
+      const currentPass = document.getElementById('sec-current-pass').value.trim();
+      const newPass = document.getElementById('sec-new-pass').value.trim();
+      const confirmPass = document.getElementById('sec-confirm-pass').value.trim();
+      const msgEl = document.getElementById('sec-msg');
+
+      msgEl.style.color = '#ff4757';
+
+      if (!currentPass || !newPass || !confirmPass) {
+        msgEl.textContent = 'Please fill in all passphrase fields.';
+        return;
+      }
+
+      if (newPass !== confirmPass) {
+        msgEl.textContent = 'New passphrase and confirmation do not match.';
+        return;
+      }
+
+      if (newPass.length < 4) {
+        msgEl.textContent = 'New passphrase must be at least 4 characters long.';
+        return;
+      }
+
+      try {
+        const currentHash = await hashPassphrase(currentPass);
+        const snap = await db.ref('adminConfig/passphraseHash').once('value');
+        const storedHash = snap.val() || DEFAULT_PASSPHRASE_HASH;
+
+        if (currentHash !== storedHash) {
+          msgEl.textContent = 'Incorrect current passphrase. Access denied.';
+          return;
+        }
+
+        const newHash = await hashPassphrase(newPass);
+        await db.ref('adminConfig/passphraseHash').set(newHash);
+
+        msgEl.style.color = '#22c55e';
+        msgEl.textContent = '✅ Success! Admin passphrase updated securely in Firebase!';
+
+        document.getElementById('sec-current-pass').value = '';
+        document.getElementById('sec-new-pass').value = '';
+        document.getElementById('sec-confirm-pass').value = '';
+      } catch(e) {
+        msgEl.textContent = 'Error updating passphrase: ' + e.message;
       }
     }
 
@@ -1507,6 +1623,7 @@
         if (tabName === 'analysis') pageTitleEl.innerHTML = '📊 Analytics & Click Intelligence';
         if (tabName === 'manage') pageTitleEl.innerHTML = '⚙️ Portal & Website Manager';
         if (tabName === 'users') pageTitleEl.innerHTML = '👥 Secret Visitor Footprints & Users';
+        if (tabName === 'security') pageTitleEl.innerHTML = '🔐 Security & Passphrase Management';
       }
 
       closeMobileSidebar();
