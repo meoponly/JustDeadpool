@@ -1,18 +1,6 @@
 {
   "rewrites": [
     {
-      "source": "/share",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/s",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/pwthor",
-      "destination": "/index.html"
-    },
-    {
       "source": "/admin",
       "destination": "/admin.html"
     },
@@ -25,7 +13,7 @@
       "destination": "/tallentex.html"
     },
     {
-      "source": "/",
+      "source": "/(.*)",
       "destination": "/index.html"
     }
   ]
