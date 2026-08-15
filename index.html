@@ -832,23 +832,25 @@
     // Check Admin Exemption (Admins are NEVER tracked)
     const isAdmin = localStorage.getItem('dp_admin_auth') === 'true' || localStorage.getItem('dp_is_admin') === 'true';
 
-    // Handle Arrival via /share, /s, /pwthor, or custom ?ref= / ?r= links
+    // Unified Referral Routing: /share, /s, /ref=, /r=, ?ref=, ?r=
     (function handleRoutes() {
       const path = window.location.pathname.toLowerCase();
       const urlParams = new URLSearchParams(window.location.search);
       let ref = urlParams.get('ref') || urlParams.get('r');
 
       if (!ref) {
-        const match = path.match(/\/(?:ref|r)[=/]([a-zA-Z0-9_-]+)/i);
-        if (match && match[1]) ref = match[1];
+        if (path === '/share') ref = 'share';
+        else if (path === '/s' || path === '/special') ref = 'special';
+        else {
+          const match = path.match(/\/(?:ref|r)[=/]([a-zA-Z0-9_-]+)/i);
+          if (match && match[1]) ref = match[1];
+        }
       }
 
-      const isShareRoute = path === '/share' || ref === 'share';
-      const isSpecialRoute = path === '/s' || ref === 's' || ref === 'special';
-      const isPWThorRoute = path === '/pwthor' || ref === 'pwthor';
+      if (ref) {
+        let cleanRef = ref.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+        if (cleanRef === 's') cleanRef = 'special';
 
-      if (ref && !isShareRoute && !isSpecialRoute && !isPWThorRoute) {
-        const cleanRef = ref.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
         if (cleanRef) {
           localStorage.setItem('dp_ref_source', cleanRef);
           sessionStorage.setItem('dp_ref_source', cleanRef);
@@ -857,10 +859,20 @@
             const visitorId = getVisitorId();
             const now = new Date().toISOString();
             
-            db.ref('referrals/' + cleanRef + '/slug').set(cleanRef);
-            db.ref('referrals/' + cleanRef + '/totalVisits').transaction(c => (c || 0) + 1);
-            db.ref('referrals/' + cleanRef + '/lastActive').set(now);
+            const refRef = db.ref('referrals/' + cleanRef);
+            refRef.child('slug').set(cleanRef);
+            refRef.child('lastActive').set(now);
+            refRef.child('totalVisits').transaction(c => (c || 0) + 1);
+
+            let defaultNote = cleanRef.toUpperCase();
+            if (cleanRef === 'share') defaultNote = 'Official Share Link (/share)';
+            if (cleanRef === 'special') defaultNote = 'Special Access Link (/s)';
             
+            refRef.once('value', snap => {
+              const val = snap.val() || {};
+              if (!val.note) refRef.child('note').set(defaultNote);
+            });
+
             const visitorRef = db.ref('visitors/' + visitorId);
             visitorRef.child('refSource').set(cleanRef);
 
@@ -871,31 +883,8 @@
             }
           }
         }
-      }
 
-      if (isShareRoute || isSpecialRoute || isPWThorRoute) {
-        if (!isAdmin && typeof db !== 'undefined') {
-          const visitorId = getVisitorId();
-          const visitorRef = db.ref('visitors/' + visitorId);
-
-          if (isShareRoute) {
-            db.ref('analytics/shareLinkVisits').transaction(c => (c || 0) + 1);
-          }
-
-          if (isSpecialRoute) {
-            db.ref('analytics/specialLinkVisits').transaction(c => (c || 0) + 1);
-            localStorage.setItem('dp_is_special', 'true');
-            visitorRef.child('isSpecial').set(true);
-            visitorRef.child('specialTaggedAt').set(new Date().toISOString());
-          }
-
-          if (isPWThorRoute) {
-            localStorage.setItem('dp_is_pwthor', 'true');
-            visitorRef.child('isPWThor').set(true);
-            visitorRef.child('pwthorTaggedAt').set(new Date().toISOString());
-          }
-        }
-        if (window.history && window.history.replaceState) {
+        if ((path === '/share' || path === '/s' || path === '/special') && window.history && window.history.replaceState) {
           window.history.replaceState({}, document.title, '/');
         }
       }
@@ -997,8 +986,6 @@
       const visitorId = getVisitorId();
       const visitorRef = db.ref('visitors/' + visitorId);
       const now = new Date().toISOString();
-      const isSpecialVisitor = localStorage.getItem('dp_is_special') === 'true';
-      const isPWThorVisitor = localStorage.getItem('dp_is_pwthor') === 'true';
 
       if (!sessionStorage.getItem('dp_visited_session')) {
         sessionStorage.setItem('dp_visited_session', 'true');
@@ -1010,26 +997,18 @@
               firstSeen: now,
               lastSeen: now,
               visitCount: 1,
-              totalClicks: 0,
-              isSpecial: isSpecialVisitor,
-              isPWThor: isPWThorVisitor
+              totalClicks: 0
             });
-            if (!isPWThorVisitor) {
-              db.ref('analytics/totalVisitors').transaction(count => (count || 0) + 1);
-            }
+            db.ref('analytics/totalVisitors').transaction(count => (count || 0) + 1);
           } else {
             visitorRef.update({
               secretId: visitorId,
               firstSeen: data.firstSeen || now,
               lastSeen: now,
-              visitCount: (data.visitCount || 0) + 1,
-              isSpecial: data.isSpecial || isSpecialVisitor,
-              isPWThor: data.isPWThor || isPWThorVisitor
+              visitCount: (data.visitCount || 0) + 1
             });
           }
-          if (!isPWThorVisitor) {
-            db.ref('analytics/totalVisits').transaction(count => (count || 0) + 1);
-          }
+          db.ref('analytics/totalVisits').transaction(count => (count || 0) + 1);
         });
       }
     }
@@ -1039,12 +1018,9 @@
       if (isAdmin) return;
       const visitorId = getVisitorId();
       const safeName = platformName.replace(/[.#$\[\]]/g, '_');
-      const isPWThorVisitor = localStorage.getItem('dp_is_pwthor') === 'true';
 
-      if (!isPWThorVisitor) {
-        db.ref('analytics/totalClicks').transaction(c => (c || 0) + 1);
-        db.ref('analytics/platformClicks/' + safeName).transaction(c => (c || 0) + 1);
-      }
+      db.ref('analytics/totalClicks').transaction(c => (c || 0) + 1);
+      db.ref('analytics/platformClicks/' + safeName).transaction(c => (c || 0) + 1);
 
       const refSource = localStorage.getItem('dp_ref_source');
       if (refSource) {

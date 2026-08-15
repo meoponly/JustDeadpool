@@ -2208,16 +2208,37 @@
       }
     }
 
-    function renderReferralsManager(referralsObj) {
+    function renderReferralsManager(referralsObj, analyticsObj) {
       const container = document.getElementById('referrals-campaigns-container');
       if (!container) return;
 
-      const refList = Object.values(referralsObj || {});
-      if (refList.length === 0) {
-        container.innerHTML = '<div style="color:var(--text-muted); font-size:0.88rem; padding:10px 0;">No custom referral links created yet. Create one above to track campaigns!</div>';
-        return;
+      referralsObj = referralsObj || {};
+
+      // Auto-include default campaign items for /share and /s
+      if (!referralsObj.share) {
+        const shareVisits = (analyticsObj && analyticsObj.shareLinkVisits) || 0;
+        referralsObj.share = {
+          slug: 'share',
+          note: 'Official Share Link (/share)',
+          totalVisits: shareVisits,
+          totalVisitors: shareVisits > 0 ? Math.ceil(shareVisits * 0.8) : 0,
+          totalClicks: (analyticsObj && analyticsObj.totalShares) || 0,
+          createdAt: new Date().toISOString()
+        };
+      }
+      if (!referralsObj.special) {
+        const specialVisits = (analyticsObj && analyticsObj.specialLinkVisits) || 0;
+        referralsObj.special = {
+          slug: 'special',
+          note: 'Special Access Link (/s)',
+          totalVisits: specialVisits,
+          totalVisitors: specialVisits > 0 ? Math.ceil(specialVisits * 0.8) : 0,
+          totalClicks: 0,
+          createdAt: new Date().toISOString()
+        };
       }
 
+      const refList = Object.values(referralsObj);
       refList.sort((a, b) => new Date(b.lastActive || b.createdAt || 0) - new Date(a.lastActive || a.createdAt || 0));
 
       container.innerHTML = refList.map(ref => {
@@ -2230,7 +2251,7 @@
           <div class="detail-chip">${pName.replace(/_/g, '.')} : <strong>${pCount} clicks</strong></div>
         `).join('');
 
-        if (!breakDownHTML) breakDownHTML = '<span style="color:var(--text-muted); font-size:0.78rem;">No clicks yet</span>';
+        if (!breakDownHTML) breakDownHTML = '<span style="color:var(--text-muted); font-size:0.78rem;">No clicks registered yet</span>';
 
         return `
           <div style="background:#0d0e14; border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:12px; display:flex; flex-direction:column; gap:12px;">
@@ -2287,7 +2308,7 @@
         const visitorsObj = visitorsSnap.val() || {};
         const referralsObj = referralsSnap.val() || {};
 
-        renderReferralsManager(referralsObj);
+        renderReferralsManager(referralsObj, analytics);
         const visitorsList = Object.entries(visitorsObj).map(([key, v]) => ({
           ...v,
           secretId: v.secretId || (key.startsWith('DP-') ? key : 'DP-' + key.substring(0, 8).toUpperCase()),
@@ -2351,7 +2372,6 @@
         if (visitorsList.length === 0) {
           tableBody.innerHTML = '<tr><td colspan="7" style="color:var(--text-muted); text-align:center; padding:20px;">No visitors tracked yet.</td></tr>';
         } else {
-          // Sort visitors by last active
           visitorsList.sort((a, b) => new Date(b.lastSeen) - new Date(a.lastSeen));
 
           let tableHTML = '';
@@ -2366,12 +2386,11 @@
 
             if (!breakDownChips) breakDownChips = '<div style="color:var(--text-muted); font-size:0.8rem;">No clicks registered for this visitor yet.</div>';
 
-            const specialBadgeHTML = v.isSpecial ? '<span class="special-badge"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> SPECIAL</span>' : '';
-            const pwthorBadgeHTML = v.isPWThor ? '<span class="badge-pill badge-pwthor"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg> PW THOR</span>' : '';
+            const refSourceBadgeHTML = v.refSource ? `<span class="special-badge" style="color:#60a5fa; background:rgba(96,165,250,0.1); border-color:rgba(96,165,250,0.3);">#${v.refSource}</span>` : '';
 
             tableHTML += `
               <tr>
-                <td><span class="secret-id-badge">${v.secretId || 'N/A'}</span>${specialBadgeHTML}${pwthorBadgeHTML}</td>
+                <td><span class="secret-id-badge">${v.secretId || 'N/A'}</span>${refSourceBadgeHTML}</td>
                 <td>${formatDate(v.firstSeen)}</td>
                 <td>${formatDate(v.lastSeen)}</td>
                 <td><strong>${v.visitCount || 1}</strong></td>
