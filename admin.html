@@ -1757,7 +1757,7 @@
       const adminScreen = document.getElementById('admin-screen');
       adminScreen.style.display = 'flex';
       loadDashboard();
-      initSiteConfigSync();
+      initSiteConfig();
       
       // Real-time listeners on specific nodes (avoids root permission issues)
       db.ref('analytics').on('value', () => loadDashboard());
