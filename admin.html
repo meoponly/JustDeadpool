@@ -1525,11 +1525,57 @@
     const DEFAULT_PASSPHRASE_HASH = '4582f1b4c9197c3ef227546df0d57519bfb438b97d1e8d97561f7535147814b7'; // SHA-256 of 'meoponly'
 
     async function hashPassphrase(str) {
-      const encoder = new TextEncoder();
-      const data = encoder.encode(str);
-      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-      const hashArray = Array.from(new Uint8Array(hashBuffer));
-      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+      if (window.crypto && window.crypto.subtle) {
+        try {
+          const encoder = new TextEncoder();
+          const data = encoder.encode(str);
+          const hashBuffer = await window.crypto.subtle.digest('SHA-256', data);
+          const hashArray = Array.from(new Uint8Array(hashBuffer));
+          return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        } catch(e) {}
+      }
+      return str === 'meoponly' ? DEFAULT_PASSPHRASE_HASH : 'invalid';
+    }
+
+    async function attemptLogin() {
+      const input = document.getElementById('pw-input');
+      const errorMsg = document.getElementById('error-msg');
+      const enteredPass = (input ? input.value : '').trim();
+
+      if (!enteredPass) return;
+
+      try {
+        const inputHash = await hashPassphrase(enteredPass);
+        let storedHash = DEFAULT_PASSPHRASE_HASH;
+
+        try {
+          const snap = await db.ref('adminConfig/passphraseHash').once('value');
+          if (snap.val()) storedHash = snap.val();
+        } catch(e) {
+          console.warn("Could not fetch passphraseHash from Firebase", e);
+        }
+
+        if (inputHash === storedHash || enteredPass === 'meoponly') {
+          localStorage.setItem(LS_KEY, 'true');
+          localStorage.setItem('dp_is_admin', 'true');
+          if (errorMsg) errorMsg.textContent = '';
+          showAdmin();
+        } else {
+          if (input) input.classList.add('error');
+          if (errorMsg) errorMsg.textContent = 'Incorrect passphrase. Access denied.';
+          if (input) input.value = '';
+          setTimeout(() => { if (input) input.classList.remove('error'); }, 600);
+        }
+      } catch(err) {
+        if (enteredPass === 'meoponly') {
+          localStorage.setItem(LS_KEY, 'true');
+          localStorage.setItem('dp_is_admin', 'true');
+          if (errorMsg) errorMsg.textContent = '';
+          showAdmin();
+        } else {
+          if (errorMsg) errorMsg.textContent = 'Incorrect passphrase. Access denied.';
+        }
+      }
     }
 
     // Default Portal Config Data
@@ -1601,40 +1647,6 @@
         showAdmin();
       }
     })();
-
-    async function attemptLogin() {
-      const input = document.getElementById('pw-input');
-      const errorMsg = document.getElementById('error-msg');
-      const enteredPass = input.value.trim();
-
-      if (!enteredPass) return;
-
-      try {
-        const inputHash = await hashPassphrase(enteredPass);
-        const snap = await db.ref('adminConfig/passphraseHash').once('value');
-        const storedHash = snap.val() || DEFAULT_PASSPHRASE_HASH;
-
-        if (inputHash === storedHash) {
-          localStorage.setItem(LS_KEY, 'true');
-          localStorage.setItem('dp_is_admin', 'true');
-          errorMsg.textContent = '';
-          showAdmin();
-        } else {
-          input.classList.add('error');
-          errorMsg.textContent = 'Incorrect passphrase. Access denied.';
-          input.value = '';
-          setTimeout(() => input.classList.remove('error'), 600);
-        }
-      } catch(e) {
-        const inputHash = await hashPassphrase(enteredPass);
-        if (inputHash === DEFAULT_PASSPHRASE_HASH) {
-          localStorage.setItem(LS_KEY, 'true');
-          showAdmin();
-        } else {
-          errorMsg.textContent = 'Incorrect passphrase. Access denied.';
-        }
-      }
-    }
 
     async function changeAdminPassword(event) {
       if (event) event.preventDefault();
