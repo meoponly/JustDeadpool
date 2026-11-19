@@ -2,26 +2,23 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Deadpool Blacksite — Study Portals</title>
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png">
 
-  <!-- DNS Prefetch & Preconnect for Fast Asset Resolution -->
-  <link rel="preconnect" href="https://www.google.com" crossorigin>
-  <link rel="preconnect" href="https://files.catbox.moe" crossorigin>
-  <link rel="preconnect" href="https://i.ibb.co" crossorigin>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-  <!-- Core Local Assets Preload -->
-  <link rel="preload" as="image" href="intro.png" fetchpriority="high">
-  <link rel="preload" as="image" href="deadpool.png" fetchpriority="high">
-  <link rel="preload" as="image" href="share.png" fetchpriority="high">
-  <link rel="preload" as="image" href="load.png">
+  <meta name="theme-color" content="#0c0d10">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="preload" as="image" href="intro.png">
+  <link rel="preload" as="image" href="deadpool.png">
+  <link rel="preconnect" href="https://www.google.com">
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <script>try{if(sessionStorage.getItem('dp_intro'))document.documentElement.classList.add('no-intro')}catch(e){}</script>
 
   <!-- Google Fonts: Inter & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 
   <style>
@@ -50,38 +47,33 @@
       background-color: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 36px 20px 24px;
+      padding: 40px 20px 16px;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
-      display: flex;
-      flex-direction: column;
     }
 
     .container {
-      max-width: 1020px;
+      max-width: 980px;
       margin: 0 auto;
       width: 100%;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
     }
 
     /* Minimalist Header */
     header {
-      margin-bottom: 32px;
+      margin-bottom: 36px;
     }
 
     .brand-container {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      padding: 0 6px;
-      gap: 12px;
+      padding-left: 10px;
+      padding-right: 10px;
     }
 
     .brand-logo {
-      height: 120px;
+      height: 125px;
       width: auto;
       object-fit: contain;
       display: block;
@@ -93,7 +85,7 @@
 
     .tag-line {
       font-family: 'Space Grotesk', sans-serif;
-      font-size: clamp(0.72rem, 1.8vw, 1.05rem);
+      font-size: clamp(0.75rem, 2vw, 1.1rem);
       font-weight: 700;
       letter-spacing: 0.8px;
       text-transform: uppercase;
@@ -111,7 +103,7 @@
       vertical-align: middle;
       stroke: currentColor;
       fill: none;
-      margin: 0 1px;
+      margin: 0;
     }
 
     /* Header Right Layout */
@@ -122,54 +114,66 @@
       gap: 6px;
     }
 
-    /* Top Right Share Button */
+    /* Top Right Share Button - Premium Transparent Deadpool Head */
     .share-dropdown-wrapper {
       position: relative;
-      z-index: 150;
+      z-index: 100;
     }
 
     .share-btn {
-      background: rgba(19, 20, 26, 0.88);
+      background: rgba(19, 20, 26, 0.85);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 40px;
-      padding: 6px 18px 6px 8px;
+      padding: 7px 20px 7px 8px;
       display: inline-flex;
       align-items: center;
       gap: 10px;
       color: #ffffff;
       font-family: 'Space Grotesk', sans-serif;
       font-weight: 700;
-      font-size: 0.98rem;
+      font-size: 1.02rem;
       letter-spacing: 0.5px;
       cursor: pointer;
       transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
       box-shadow: 0 6px 22px rgba(0, 0, 0, 0.6);
     }
 
-    .share-btn:hover,
-    .share-dropdown-wrapper.active .share-btn {
+    .share-btn:hover {
       background: rgba(25, 27, 34, 0.98);
       border-color: rgba(229, 9, 20, 0.7);
-      transform: translateY(-2px);
-      box-shadow: 0 10px 28px rgba(229, 9, 20, 0.35);
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 10px 30px rgba(229, 9, 20, 0.4);
     }
 
     .share-avatar {
-      width: 38px;
-      height: 38px;
+      width: 42px;
+      height: 42px;
       object-fit: contain;
       aspect-ratio: 1 / 1;
       flex-shrink: 0;
       display: block;
       filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.7));
       transition: transform 0.25s ease, filter 0.25s ease;
+      background: transparent;
+      border: none;
     }
 
-    .share-btn:hover .share-avatar,
-    .share-dropdown-wrapper.active .share-avatar {
-      transform: scale(1.1) rotate(-5deg);
+    .share-btn:hover .share-avatar {
+      transform: scale(1.12) rotate(-5deg);
+      filter: drop-shadow(0 0 10px rgba(229, 9, 20, 0.9));
+    }
+
+    .share-dropdown-wrapper:hover .share-btn {
+      background: rgba(25, 27, 34, 0.98);
+      border-color: rgba(229, 9, 20, 0.7);
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 10px 30px rgba(229, 9, 20, 0.4);
+    }
+
+    .share-dropdown-wrapper:hover .share-avatar {
+      transform: scale(1.12) rotate(-5deg);
       filter: drop-shadow(0 0 10px rgba(229, 9, 20, 0.9));
     }
 
@@ -184,16 +188,16 @@
       color: var(--accent-red);
     }
 
-    /* Glassmorphism Share Dropdown Menu */
+    /* Premium Glassmorphism Dropdown Menu */
     .share-menu {
       position: absolute;
       top: calc(100% + 8px);
       right: 0;
-      width: 195px;
-      background: rgba(16, 17, 23, 0.96);
+      width: 190px;
+      background: rgba(16, 17, 23, 0.94);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(229, 9, 20, 0.28);
+      border: 1px solid rgba(229, 9, 20, 0.25);
       border-radius: 16px;
       padding: 8px;
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85), 0 0 20px rgba(229, 9, 20, 0.15);
@@ -202,11 +206,12 @@
       gap: 4px;
       opacity: 0;
       visibility: hidden;
-      transform: translateY(-8px) scale(0.96);
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-      z-index: 250;
+      transform: translateY(-10px) scale(0.95);
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 200;
     }
 
+    /* Invisible hover bridge */
     .share-menu::before {
       content: '';
       position: absolute;
@@ -216,14 +221,7 @@
       height: 12px;
     }
 
-    @media (hover: hover) {
-      .share-dropdown-wrapper:hover .share-menu {
-        opacity: 1;
-        visibility: visible;
-        transform: translateY(0) scale(1);
-      }
-    }
-
+    .share-dropdown-wrapper:hover .share-menu,
     .share-dropdown-wrapper.active .share-menu {
       opacity: 1;
       visibility: visible;
@@ -241,7 +239,7 @@
       padding: 10px 14px;
       color: #e2e8f0;
       font-family: 'Inter', sans-serif;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.18s ease;
@@ -277,14 +275,14 @@
       bottom: 24px;
       left: 50%;
       transform: translateX(-50%) translateY(50px);
-      background: rgba(20, 22, 30, 0.96);
+      background: rgba(25, 27, 36, 0.95);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--accent-red);
       color: #fff;
-      padding: 10px 20px;
+      padding: 10px 22px;
       border-radius: 30px;
-      font-size: 0.86rem;
+      font-size: 0.88rem;
       font-weight: 600;
       box-shadow: 0 8px 30px rgba(229, 9, 20, 0.4);
       opacity: 0;
@@ -294,7 +292,6 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      white-space: nowrap;
     }
 
     .share-toast.show {
@@ -306,16 +303,14 @@
     .header-divider {
       width: 100%;
       height: 2px;
-      background: linear-gradient(90deg, #2a2d3d 0%, rgba(229, 9, 20, 0.35) 50%, #2a2d3d 100%);
+      background-color: #2a2d3d;
     }
 
-    /* Responsive Grid Layout */
+    /* Grid Layout */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 16px;
-      flex: 1;
-      align-content: start;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
     }
 
     /* Clean Card Link */
@@ -323,7 +318,7 @@
       background: var(--card-bg);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px 20px;
+      padding: 20px 22px;
       display: flex;
       align-items: center;
       gap: 14px;
@@ -333,27 +328,22 @@
       position: relative;
       user-select: none;
       -webkit-user-select: none;
-      transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+      transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
     }
 
     .card:hover {
       border-color: var(--border-hover);
       background-color: var(--card-hover);
       transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-    }
-
-    .card:active {
-      transform: translateY(0);
     }
 
     .card img.main-icon {
-      width: 50px;
-      height: 50px;
+      width: 52px;
+      height: 52px;
       border-radius: 12px;
       object-fit: cover;
       background: #1c1e28;
-      border: 1px solid rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.06);
       flex-shrink: 0;
     }
 
@@ -364,17 +354,17 @@
     }
 
     .card-info h3 {
-      font-size: 1.02rem;
+      font-size: 1.05rem;
       font-weight: 600;
       color: #ffffff;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      margin-bottom: 2px;
+      margin-bottom: 3px;
     }
 
     .card-info span {
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       color: var(--text-muted);
       display: block;
       white-space: nowrap;
@@ -382,76 +372,44 @@
       text-overflow: ellipsis;
     }
 
-    /* Compact Custom Tags Container */
-    .card-tags {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 4px;
-      flex-shrink: 0;
-      max-width: 110px;
-    }
-
-    .badge-tag {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 0.58rem;
+    /* Two-line Ultra-Compact Verification Badge */
+    .badge-verify {
+      font-size: 0.52rem;
       font-weight: 700;
-      line-height: 1.15;
-      letter-spacing: 0.35px;
+      line-height: 1.05;
+      letter-spacing: 0.2px;
       text-transform: uppercase;
       text-align: center;
-      padding: 3px 7px;
-      border-radius: 6px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
-      color: #38bdf8;
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-    }
-
-    .badge-tag.tag-warn {
       color: #f59e0b;
-      background: rgba(245, 158, 11, 0.09);
-      border-color: rgba(245, 158, 11, 0.28);
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      padding: 2px 5px;
+      border-radius: 5px;
+      flex-shrink: 0;
     }
 
-    .badge-tag.tag-hot {
-      color: #ff4757;
-      background: rgba(229, 9, 20, 0.14);
-      border-color: rgba(229, 9, 20, 0.38);
-    }
-
-    .badge-tag.tag-good {
-      color: #4ade80;
-      background: rgba(34, 197, 94, 0.1);
-      border-color: rgba(34, 197, 94, 0.28);
-    }
-
-    /* Subtle Red Glass Glow Container for MORE APPS */
+    /* Style 1: Subtle Red Glass Glow Container for MORE APPS */
     .more-apps-card {
-      background: rgba(229, 9, 20, 0.07) !important;
+      background: rgba(229, 9, 20, 0.08) !important;
       border: 1px solid rgba(229, 9, 20, 0.35) !important;
       border-radius: var(--radius);
-      padding: 18px 20px;
+      padding: 20px 22px;
       box-shadow: 0 0 15px rgba(229, 9, 20, 0.08);
       position: relative;
       transition: all 0.2s ease;
     }
 
-    .more-apps-card:hover,
-    .more-apps-card.active {
+    .more-apps-card:hover {
       border-color: var(--accent-red) !important;
-      background: rgba(229, 9, 20, 0.13) !important;
+      background: rgba(229, 9, 20, 0.14) !important;
       transform: translateY(-2px);
-      box-shadow: 0 0 22px rgba(229, 9, 20, 0.2);
-      z-index: 120;
+      box-shadow: 0 0 20px rgba(229, 9, 20, 0.18);
+      z-index: 100;
     }
 
     .sub-grid-preview {
-      width: 50px;
-      height: 50px;
+      width: 52px;
+      height: 52px;
       background: #1a1c26;
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 12px;
@@ -465,117 +423,44 @@
     }
 
     .sub-grid-preview img {
-      width: 11px;
-      height: 11px;
+      width: 12px;
+      height: 12px;
       border-radius: 3px;
       object-fit: cover;
     }
 
-    /* Fixed Smart-Aligned More Apps Dropdown (Never overflows screen edge) */
     .more-apps-menu {
       position: absolute;
-      bottom: calc(100% + 10px);
-      right: 0;
-      width: 100%;
-      min-width: 240px;
-      max-height: 320px;
-      overflow-y: auto;
-      background: rgba(17, 18, 24, 0.98);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      bottom: -15px;
+      left: calc(100% + 10px);
+      width: 228px;
+      background: #111218;
       border: 1px solid #333646;
       border-radius: 14px;
       padding: 8px;
       opacity: 0;
       visibility: hidden;
-      transform: translateY(8px);
+      transform: translateX(-10px);
       transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.9);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.85);
       z-index: 300;
     }
 
-    .more-apps-menu::after {
-      content: '';
-      position: absolute;
-      bottom: -12px;
-      left: 0;
-      right: 0;
-      height: 12px;
-    }
-
-    @media (hover: hover) {
-      .more-apps-card:hover .more-apps-menu {
-        opacity: 1;
-        visibility: visible;
-        transform: translateY(0);
-      }
-    }
-
+    .more-apps-card:hover .more-apps-menu,
     .more-apps-card.active .more-apps-menu {
       opacity: 1;
       visibility: visible;
-      transform: translateY(0);
+      transform: translateX(0);
     }
 
-    .more-app-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 9px 11px;
-      color: #ffffff;
-      text-decoration: none;
-      font-size: 0.84rem;
-      font-family: 'Space Grotesk', sans-serif;
-      font-weight: 600;
-      border-radius: 8px;
-      transition: background 0.18s ease, transform 0.15s ease;
-      cursor: pointer;
-    }
-
-    .more-app-item:hover {
-      background: rgba(229, 9, 20, 0.22);
-      color: #ffffff;
-      transform: translateX(3px);
-    }
-
-    .more-app-item-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .more-app-item-left span {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .more-app-icon {
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
-      object-fit: cover;
-      background: #1c1e28;
-      flex-shrink: 0;
-    }
-
-    /* Tablet & Mobile Responsive Breakpoints */
-    @media (max-width: 900px) {
-      .grid {
-        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      }
-    }
-
+    /* Mobile Responsive Polish */
     @media (max-width: 640px) {
       body {
         padding: 16px 12px 24px;
       }
 
       header {
-        margin-bottom: 18px;
+        margin-bottom: 20px;
       }
 
       .brand-container {
@@ -583,13 +468,15 @@
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
-        padding: 0 2px;
+        padding-left: 2px;
+        padding-right: 2px;
+        text-align: left;
       }
 
       .brand-logo {
-        height: 70px;
+        height: 72px; /* Smaller deadpool image for mobile fit */
         width: auto;
-        max-width: 52%;
+        max-width: 55%;
         margin-bottom: 0;
       }
 
@@ -610,18 +497,19 @@
       }
 
       .tag-line {
-        font-size: 0.66rem;
+        font-size: 0.68rem;
         letter-spacing: 0.5px;
         margin-bottom: 0;
+        white-space: nowrap;
       }
 
       .grid {
         grid-template-columns: 1fr;
-        gap: 12px;
+        gap: 14px;
       }
 
       .card, .more-apps-card {
-        padding: 14px 15px;
+        padding: 15px 16px;
       }
 
       .card img.main-icon, .sub-grid-preview {
@@ -641,11 +529,11 @@
       }
 
       .card-info h3 {
-        font-size: 0.96rem;
+        font-size: 0.98rem;
       }
 
       .card-info span {
-        font-size: 0.78rem;
+        font-size: 0.8rem;
       }
 
       .more-apps-menu {
@@ -657,29 +545,53 @@
         transform: translateY(-6px);
       }
 
+      .more-apps-card:hover .more-apps-menu,
       .more-apps-card.active .more-apps-menu {
         transform: translateY(0);
       }
     }
 
-    @media (max-width: 360px) {
-      .brand-logo {
-        height: 58px;
-      }
-      .tag-line {
-        font-size: 0.58rem;
-      }
-      .card, .more-apps-card {
-        padding: 12px;
-        gap: 10px;
-      }
+    .more-app-item {
+      display: flex;
+      align-items: center;
+      padding: 9px 11px;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      border-radius: 8px;
+      transition: background 0.2s ease, transform 0.15s ease;
+      cursor: pointer;
+    }
+
+    .more-app-item:hover {
+      background: var(--accent-red);
+      color: #ffffff;
+      transform: translateX(3px);
+    }
+
+    .more-app-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .more-app-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: #1c1e28;
+      flex-shrink: 0;
     }
 
     /* Footer */
     footer {
       margin-top: 40px;
       text-align: center;
-      padding-top: 18px;
+      padding-top: 20px;
       border-top: 1px solid var(--border);
     }
 
@@ -694,7 +606,7 @@
       font-weight: 600;
     }
 
-    /* Centered Intro Screen */
+    /* Perfectly Centered Intro Screen */
     .site-intro {
       position: fixed;
       inset: 0;
@@ -707,7 +619,7 @@
       z-index: 10000;
       opacity: 1;
       visibility: visible;
-      transition: opacity 0.35s ease, visibility 0.35s ease;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
     }
 
     .site-intro.fade-out {
@@ -727,9 +639,9 @@
     }
 
     .intro-img {
-      max-width: 340px;
-      max-height: 340px;
-      width: 70vw;
+      max-width: 380px;
+      max-height: 380px;
+      width: 75vw;
       height: auto;
       object-fit: contain;
       animation: introPulse 2s infinite ease-in-out;
@@ -747,7 +659,7 @@
       align-items: center;
       gap: 10px;
       width: 80%;
-      max-width: 260px;
+      max-width: 280px;
     }
 
     .intro-progress-track {
@@ -765,7 +677,7 @@
       background: linear-gradient(90deg, #e50914, #ff4757);
       box-shadow: 0 0 12px rgba(229, 9, 20, 0.9);
       border-radius: 4px;
-      transition: width 0.12s ease-out;
+      transition: width 0.15s ease-out;
     }
 
     .intro-loading-text {
@@ -780,6 +692,83 @@
     .intro-loading-text span {
       color: var(--accent-red);
     }
+
+    /* Card Click Loading Overlay */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(12, 13, 16, 0.94);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .loading-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .loader-content {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      animation: pulseLoader 1.4s infinite ease-in-out;
+    }
+
+    .loader-img {
+      max-width: 280px;
+      max-height: 280px;
+      object-fit: contain;
+    }
+
+    @keyframes pulseLoader {
+      0%, 100% { transform: scale(0.96); opacity: 0.85; }
+      50% { transform: scale(1.04); opacity: 1; }
+    }
+
+    /* ===== v2: layout fixes, tags, responsive ===== */
+    * { -webkit-touch-callout: default; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { min-height: 100vh; min-height: 100dvh; }
+    .site-intro, .loading-overlay { height: 100vh; height: 100dvh; }
+    .site-intro { animation: introAuto .3s ease 3s forwards; }
+    @keyframes introAuto { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+    .no-intro .site-intro { display: none; }
+    .container { max-width: 1080px; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); }
+    a.card { color: inherit; text-decoration: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    .card { min-height: 84px; }
+    .card:focus-visible, .share-btn:focus-visible, .more-app-item:focus-visible { outline: 2px solid var(--accent-red); outline-offset: 2px; }
+    .sub-grid-preview { overflow: hidden; }
+    .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .tags em { font-style: normal; font-size: .62rem; font-weight: 600; letter-spacing: .2px; line-height: 1; padding: 3px 7px; border-radius: 20px; color: #c9ced9; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.09); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+    .tags em.more { color: var(--text-muted); }
+    .more-apps-menu { top: calc(100% + 8px); bottom: auto; left: 0; right: 0; width: auto; transform: translateY(-6px); }
+    .more-apps-menu::before { content: ''; position: absolute; left: 0; right: 0; top: -10px; height: 10px; }
+    .more-apps-card.active { z-index: 100; }
+    .more-apps-card.active .more-apps-menu { opacity: 1; visibility: visible; transform: none; }
+    .more-app-item { min-height: 44px; }
+    .more-app-item-left { min-width: 0; }
+    .more-app-item-left span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .more-app-item .tags { margin: 0; flex-wrap: nowrap; flex-shrink: 0; }
+    @media (hover: none) {
+      .card:hover, .more-apps-card:hover, .share-btn:hover { transform: none; }
+      .more-apps-card:hover .more-apps-menu, .share-dropdown-wrapper:hover .share-menu { opacity: 0; visibility: hidden; }
+      .more-apps-card.active .more-apps-menu, .share-dropdown-wrapper.active .share-menu { opacity: 1; visibility: visible; transform: none; }
+    }
+    @media (min-width: 1200px) { .container { max-width: 1120px; } .grid { gap: 22px; } }
+    @media (max-width: 640px) { .brand-logo { max-width: 48%; } .card, .more-apps-card { min-height: 76px; } .more-app-item .tags em:nth-child(n+2) { display: none; } }
+    @media (max-width: 360px) { .share-btn-text { display: none; } .share-btn { padding: 4px 10px 4px 6px; } .card, .more-apps-card { padding: 12px; gap: 10px; } .tag-line { font-size: .62rem; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
   </style>
 </head>
 <body>
@@ -802,11 +791,11 @@
   <div class="container">
     <header>
       <div class="brand-container">
-        <img src="deadpool.png" alt="Deadpool" class="brand-logo" width="120" height="120" loading="eager" decoding="async">
+        <img src="deadpool.png" alt="Deadpool" class="brand-logo" width="125" height="125" loading="eager" decoding="async">
         <div class="header-right">
           <div class="share-dropdown-wrapper" id="share-dropdown-wrapper">
             <button class="share-btn" id="share-btn" onclick="toggleShareMenu(event)" aria-label="Share">
-              <img src="share.png" alt="Deadpool Share" class="share-avatar" loading="eager" decoding="async">
+              <img src="share.png" alt="Deadpool Share" class="share-avatar">
               <span class="share-btn-text">Share</span>
               <svg class="share-arrow" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
@@ -838,22 +827,18 @@
     </footer>
   </div>
 
+  <!-- Card Click Loading Overlay -->
+  <div id="loading-overlay" class="loading-overlay">
+    <div class="loader-content">
+      <img src="load.png" alt="Loading..." class="loader-img" width="280" height="280" loading="eager" decoding="async">
+    </div>
+  </div>
+
   <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 
   <script>
-    // Security helper: prevent XSS injection
-    function escapeHTML(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
     // Firebase Configuration
     const firebaseConfig = {
       apiKey: 'AIzaSyDvyIQNVjXPnVnYQWIcPrr5lrEAKbGr54k',
@@ -864,21 +849,22 @@
       messagingSenderId: '67454816410',
       appId: '1:67454816410:web:27d326bf9668e5c64fcf23'
     };
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
+    // Safe storage (private mode / blocked storage must never crash the page)
+    const SS = (() => {
+      const w = (k) => ({
+        getItem: (x) => { try { return window[k].getItem(x); } catch (e) { return null; } },
+        setItem: (x, v) => { try { window[k].setItem(x, v); } catch (e) {} }
+      });
+      return { local: w('localStorage'), session: w('sessionStorage') };
+    })();
 
-    // Check Admin Exemption
-    const isAdmin = localStorage.getItem('dp_admin_auth') === 'true' || localStorage.getItem('dp_is_admin') === 'true';
+    // Firebase is optional: if blocked (adblock/offline) the portal grid must still work
+    let db = null;
+    try { if (window.firebase) { firebase.initializeApp(firebaseConfig); db = firebase.database(); } }
+    catch (e) { console.warn('Firebase unavailable', e); }
 
-    // Get or Create Unique Secret Visitor ID
-    function getVisitorId() {
-      let id = localStorage.getItem('dp_visitor_id');
-      if (!id) {
-        id = 'DP-' + Math.random().toString(36).substring(2, 7).toUpperCase() + Math.random().toString(36).substring(2, 6).toUpperCase();
-        localStorage.setItem('dp_visitor_id', id);
-      }
-      return id;
-    }
+    // Check Admin Exemption (Admins are NEVER tracked)
+    const isAdmin = SS.local.getItem('dp_admin_auth') === 'true' || SS.local.getItem('dp_is_admin') === 'true';
 
     // Unified Referral Routing: /share, /s, /ref=, /r=, ?ref=, ?r=
     (function handleRoutes() {
@@ -896,42 +882,33 @@
       }
 
       if (ref) {
-        let cleanRef = ref.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+        let cleanRef = ref.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 32);
         if (cleanRef === 's') cleanRef = 'special';
 
         if (cleanRef) {
-          localStorage.setItem('dp_ref_source', cleanRef);
-          sessionStorage.setItem('dp_ref_source', cleanRef);
+          SS.local.setItem('dp_ref_source', cleanRef);
+          SS.session.setItem('dp_ref_source', cleanRef);
 
-          if (!isAdmin && typeof db !== 'undefined') {
+          if (!isAdmin && db) {
             const visitorId = getVisitorId();
             const now = new Date().toISOString();
-
+            
             const refRef = db.ref('referrals/' + cleanRef);
             refRef.child('slug').set(cleanRef);
             refRef.child('lastActive').set(now);
             refRef.child('totalVisits').transaction(c => (c || 0) + 1);
 
-            if (cleanRef === 'share') {
-              db.ref('analytics/shareLinkVisits').transaction(c => (c || 0) + 1);
-            } else if (cleanRef === 'special') {
-              db.ref('analytics/specialLinkVisits').transaction(c => (c || 0) + 1);
-            }
-
             let defaultNote = cleanRef.toUpperCase();
             if (cleanRef === 'share') defaultNote = 'Official Share Link (/share)';
             if (cleanRef === 'special') defaultNote = 'Special Access Link (/s)';
-
-            refRef.once('value', snap => {
-              const val = snap.val() || {};
-              if (!val.note) refRef.child('note').set(defaultNote);
-            });
+            
+            refRef.child('note').transaction(n => n || defaultNote);
 
             const visitorRef = db.ref('visitors/' + visitorId);
             visitorRef.child('refSource').set(cleanRef);
 
-            if (!sessionStorage.getItem('dp_ref_tracked_' + cleanRef)) {
-              sessionStorage.setItem('dp_ref_tracked_' + cleanRef, 'true');
+            if (!SS.session.getItem('dp_ref_tracked_' + cleanRef)) {
+              SS.session.setItem('dp_ref_tracked_' + cleanRef, 'true');
               db.ref('referrals/' + cleanRef + '/visitors/' + visitorId).set(true);
               db.ref('referrals/' + cleanRef + '/totalVisitors').transaction(c => (c || 0) + 1);
             }
@@ -962,7 +939,7 @@
     });
 
     function trackShareClick(type) {
-      if (isAdmin || typeof db === 'undefined') return;
+      if (isAdmin || !db) return;
       db.ref('analytics/totalShares').transaction(c => (c || 0) + 1);
       db.ref('analytics/shareClicks/' + type).transaction(c => (c || 0) + 1);
     }
@@ -973,7 +950,7 @@
       trackShareClick('telegram');
       const textParam = "Do not care when deadpool is here ;)\nGet more than 15 free pw sites here :";
       const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(SHARE_URL)}&text=${encodeURIComponent(textParam)}`;
-      window.open(tgUrl, '_blank', 'noopener,noreferrer');
+      window.open(tgUrl, '_blank');
     }
 
     function shareToWhatsapp(e) {
@@ -981,7 +958,7 @@
       toggleShareMenu();
       trackShareClick('whatsapp');
       const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(SHARE_MESSAGE)}`;
-      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      window.open(waUrl, '_blank');
     }
 
     function copyShareLink(e) {
@@ -1018,55 +995,56 @@
         toast.className = 'share-toast';
         document.body.appendChild(toast);
       }
-      toast.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#e50914" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> <span>${escapeHTML(msg)}</span>`;
+      toast.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#e50914" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> <span>${msg}</span>`;
       toast.classList.add('show');
       setTimeout(() => {
         toast.classList.remove('show');
       }, 2500);
     }
 
+    // Get or Create Unique Secret Visitor ID
+    function getVisitorId() {
+      let id = SS.local.getItem('dp_visitor_id');
+      if (!id) {
+        const a = new Uint32Array(2);
+        window.crypto.getRandomValues(a);
+        id = 'DP-' + a[0].toString(36).toUpperCase().padStart(5, '0').slice(0, 5) + a[1].toString(36).toUpperCase().padStart(4, '0').slice(0, 4);
+        SS.local.setItem('dp_visitor_id', id);
+      }
+      return id;
+    }
+
     // Analytics: Record Visit
-    if (!isAdmin) {
+    if (!isAdmin && db) {
       const visitorId = getVisitorId();
       const visitorRef = db.ref('visitors/' + visitorId);
       const now = new Date().toISOString();
 
-      if (!sessionStorage.getItem('dp_visited_session')) {
-        sessionStorage.setItem('dp_visited_session', 'true');
-        visitorRef.once('value', (snapshot) => {
-          const data = snapshot.val();
-          if (!data) {
-            visitorRef.set({
-              secretId: visitorId,
-              firstSeen: now,
-              lastSeen: now,
-              visitCount: 1,
-              totalClicks: 0
-            });
-            db.ref('analytics/totalVisitors').transaction(count => (count || 0) + 1);
-          } else {
-            visitorRef.update({
-              secretId: visitorId,
-              firstSeen: data.firstSeen || now,
-              lastSeen: now,
-              visitCount: (data.visitCount || 0) + 1
-            });
+      if (!SS.session.getItem('dp_visited_session')) {
+        SS.session.setItem('dp_visited_session', 'true');
+        visitorRef.child('visitCount').transaction((c) => (c || 0) + 1, (err, ok, snap) => {
+          if (err || !ok) return;
+          visitorRef.child('secretId').set(visitorId);
+          visitorRef.child('lastSeen').set(now);
+          if (snap.val() === 1) {
+            visitorRef.child('firstSeen').set(now);
+            db.ref('analytics/totalVisitors').transaction((n) => (n || 0) + 1);
           }
-          db.ref('analytics/totalVisits').transaction(count => (count || 0) + 1);
         });
+        db.ref('analytics/totalVisits').transaction((n) => (n || 0) + 1);
       }
     }
 
     // Analytics: Record Click
     function trackClick(platformName) {
-      if (isAdmin || !platformName) return;
+      if (isAdmin || !db) return;
       const visitorId = getVisitorId();
-      const safeName = String(platformName).replace(/[.#$\[\]\/]/g, '_');
+      const safeName = String(platformName).replace(/[.#$\[\]\/]/g, '_').slice(0, 60);
 
       db.ref('analytics/totalClicks').transaction(c => (c || 0) + 1);
       db.ref('analytics/platformClicks/' + safeName).transaction(c => (c || 0) + 1);
 
-      const refSource = localStorage.getItem('dp_ref_source');
+      const refSource = SS.local.getItem('dp_ref_source');
       if (refSource) {
         db.ref('referrals/' + refSource + '/totalClicks').transaction(c => (c || 0) + 1);
         db.ref('referrals/' + refSource + '/platformClicks/' + safeName).transaction(c => (c || 0) + 1);
@@ -1079,18 +1057,18 @@
       vRef.child('lastSeen').set(new Date().toISOString());
     }
 
-    // Default Portals & Sub-Apps
+    // Default configured layout order by user
     const defaultPortals = [
-      { name: "PW Thor", domain: "pwthor.live", url: "https://pwthor.live/", logo: "https://www.google.com/s2/favicons?domain=pwthor.live&sz=128", tags: ["BEST"] },
-      { name: "Study Rays", domain: "studyrays.cc", url: "https://studyrays.cc/", logo: "https://files.catbox.moe/2i70nr.png", needsVerification: true, tags: ["VERIFY NEEDED"] },
+      { name: "PW Thor", domain: "pwthor.live", url: "https://pwthor.live/", logo: "https://www.google.com/s2/favicons?domain=pwthor.live&sz=128" },
+      { name: "Study Rays", domain: "studyrays.cc", url: "https://studyrays.cc/", logo: "https://files.catbox.moe/2i70nr.png", needsVerification: true },
       { name: "Study Stark", domain: "studystark.in", url: "https://studystark.in/", logo: "https://studystark.in/logo.png" },
-      { name: "Ved Study", domain: "vedstudy.com", url: "http://vedstudy.com/", logo: "https://www.google.com/s2/favicons?domain=vedstudy.com&sz=128", needsVerification: true, tags: ["VERIFY NEEDED"] },
+      { name: "Ved Study", domain: "vedstudy.com", url: "http://vedstudy.com/", logo: "https://www.google.com/s2/favicons?domain=vedstudy.com&sz=128", needsVerification: true },
       { name: "PW 4 Free", domain: "pw4free.in", url: "https://pw4free.in/", logo: "https://www.google.com/s2/favicons?domain=pw4free.in&sz=128" },
       { name: "PW Jarvis", domain: "pwjarvis.com", url: "https://www.pwjarvis.com/", logo: "https://www.google.com/s2/favicons?domain=pwjarvis.com&sz=128" },
       { name: "Study Panda", domain: "studypanda.site", url: "http://studypanda.site/", logo: "https://www.google.com/s2/favicons?domain=studypanda.site&sz=128" },
-      { name: "Rare Study", domain: "rarestudy.in", url: "https://rarestudy.in/", logo: "https://files.catbox.moe/sso18v.jpg", needsVerification: true, tags: ["VERIFY NEEDED"] },
-      { name: "Fake Ratna", domain: "studyratna.cc", url: "https://studyratna.cc/", logo: "https://files.catbox.moe/tl1on1.jpg", needsVerification: true, tags: ["VERIFY NEEDED"] },
-      { name: "AS Multiverse", domain: "asmultiverse.in", url: "https://asmultiverse.in/", logo: "https://asmultiverse.in/favicon.ico", needsVerification: true, tags: ["VERIFY NEEDED"] },
+      { name: "Rare Study", domain: "rarestudy.in", url: "https://rarestudy.in/", logo: "https://files.catbox.moe/sso18v.jpg", needsVerification: true },
+      { name: "Fake Ratna", domain: "studyratna.cc", url: "https://studyratna.cc/", logo: "https://files.catbox.moe/tl1on1.jpg", needsVerification: true },
+      { name: "AS Multiverse", domain: "asmultiverse.in", url: "https://asmultiverse.in/", logo: "https://asmultiverse.in/favicon.ico", needsVerification: true },
       { name: "Delta Study", domain: "deltastudy.site", url: "https://deltastudy.site/", logo: "https://www.google.com/s2/favicons?domain=deltastudy.site&sz=128" }
     ];
 
@@ -1103,244 +1081,199 @@
       { name: "MTARIIUS", domain: "mtaiirus.site", url: "https://mtaiirus.site/", logo: "https://files.catbox.moe/0o6ew5.jpg" }
     ];
 
-    const CONFIG_CACHE_KEY = 'dp_site_config_cache_v2';
-    const IMAGE_CACHE_NAME = 'dp-blacksite-media-v2';
+    let portals = [];
+    let moreApps = [];
+    let lastSig = '';
+    const CFG_KEY = 'dp_cfg_v2';
+    const $ = (id) => document.getElementById(id);
 
-    let portals = [ ...defaultPortals ];
-    let moreApps = [ ...defaultMoreApps ];
+    function el(tag, cls, text) {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text != null) n.textContent = text;
+      return n;
+    }
+    const safeUrl = (u) => {
+      try { const x = new URL(String(u), location.href); return /^https?:$/.test(x.protocol) ? x.href : ''; }
+      catch (e) { return ''; }
+    };
+    const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-    function ensureArray(val, fallback) {
-      if (!val) return [ ...fallback ];
-      if (Array.isArray(val)) return val.length > 0 ? val : [ ...fallback ];
-      if (typeof val === 'object') {
-        const vals = Object.values(val);
-        return vals.length > 0 ? vals : [ ...fallback ];
-      }
-      return [ ...fallback ];
+    // Tags: array, Firebase object, or "a, b, c" string -> clean unique list
+    function cleanTags(t) {
+      if (!t) return [];
+      const arr = Array.isArray(t) ? t : (typeof t === 'object' ? Object.values(t) : String(t).split(','));
+      return [...new Set(arr.map((x) => String(x).trim().slice(0, 24)).filter(Boolean))].slice(0, 8);
     }
 
-    // Load Cached Configuration Immediately for Zero-Latency Render
-    (function loadLocalConfigCache() {
-      try {
-        const cached = localStorage.getItem(CONFIG_CACHE_KEY);
-        if (cached) {
-          const parsed = JSON.parse(cached);
-          portals = ensureArray(parsed.portals, defaultPortals);
-          moreApps = ensureArray(parsed.moreApps, defaultMoreApps);
-        }
-      } catch (e) {}
-    })();
+    // Validate every entry coming from Firebase/cache (blocks javascript: URLs, junk, XSS)
+    function norm(list) {
+      const arr = Array.isArray(list) ? list : (list && typeof list === 'object' ? Object.values(list) : []);
+      return arr.map((i) => {
+        if (!i || typeof i !== 'object' || !i.name) return null;
+        const url = safeUrl(i.url);
+        if (!url) return null;
+        let domain = String(i.domain || '').trim();
+        if (!domain) { try { domain = new URL(url).hostname; } catch (e) {} }
+        return { name: String(i.name).slice(0, 40), domain: domain.slice(0, 60), url, logo: safeUrl(i.logo),
+                 needsVerification: !!i.needsVerification, tags: cleanTags(i.tags) };
+      }).filter(Boolean);
+    }
+    const withFallback = (list, fb) => { const o = norm(list); return o.length ? o : norm(fb); };
 
-    // Fast Image Preloader & Cache Storage Warming Engine
-    const preloadedUrls = new Set();
-    function warmImageCache(urls) {
-      const uniqueUrls = [...new Set(urls.filter(Boolean))];
-      uniqueUrls.forEach(url => {
-        if (preloadedUrls.has(url)) return;
-        preloadedUrls.add(url);
-
-        // 1. Inject <link rel="preload" as="image"> for browser memory cache
-        const link = document.createElement('link');
-        link.rel = 'preload';
-        link.as = 'image';
-        link.href = url;
-        document.head.appendChild(link);
-
-        // 2. Decode into Image memory object
-        const img = new Image();
-        img.decoding = 'async';
-        img.src = url;
-
-        // 3. Persist into Cache Storage API for instant repeat loads
-        if ('caches' in window) {
-          caches.open(IMAGE_CACHE_NAME).then(cache => {
-            cache.match(url).then(matched => {
-              if (!matched) {
-                fetch(url, { mode: 'no-cors', cache: 'force-cache' })
-                  .then(res => cache.put(url, res))
-                  .catch(() => {});
-              }
-            });
-          }).catch(() => {});
-        }
-      });
+    function placeholder(name) {
+      const ch = esc((String(name).trim()[0] || '?').toUpperCase());
+      return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#1c1e28"/><text x="32" y="43" font-size="30" font-family="Arial,sans-serif" font-weight="700" text-anchor="middle" fill="#e50914">' + ch + '</text></svg>');
     }
 
-    // Live Sync with Firebase Realtime Database
-    if (typeof db !== 'undefined') {
-      db.ref('siteConfig').on('value', (snapshot) => {
-        const config = snapshot.val();
-        if (config) {
-          portals = ensureArray(config.portals, defaultPortals);
-          moreApps = ensureArray(config.moreApps, defaultMoreApps);
-          try {
-            localStorage.setItem(CONFIG_CACHE_KEY, JSON.stringify({ portals, moreApps }));
-          } catch (e) {}
-          render();
-          warmImageCache([
-            'deadpool.png', 'intro.png', 'share.png', 'load.png',
-            ...portals.map(p => p.logo),
-            ...moreApps.map(a => a.logo)
-          ]);
-        }
-      });
-    }
-
-    // Smart Intro Screen (Fast on 1st load, Instant on cached repeat visits)
-    function startSmartIntro() {
-      const siteIntro = document.getElementById('site-intro');
-      const fill = document.getElementById('intro-progress-fill');
-      const percentText = document.getElementById('intro-percent');
-
-      const hasCachedSession = localStorage.getItem('dp_assets_warmed') === 'true';
-      const maxWaitDuration = hasCachedSession ? 160 : 520;
-      const startTime = Date.now();
-
-      warmImageCache([
-        'deadpool.png', 'intro.png', 'share.png', 'load.png',
-        ...portals.map(p => p.logo),
-        ...moreApps.map(a => a.logo)
-      ]);
-
-      const progressInterval = setInterval(() => {
-        const elapsed = Date.now() - startTime;
-        const pct = Math.min(100, Math.round((elapsed / maxWaitDuration) * 100));
-        if (fill) fill.style.width = pct + '%';
-        if (percentText) percentText.textContent = pct + '%';
-
-        if (elapsed >= maxWaitDuration) {
-          clearInterval(progressInterval);
-          localStorage.setItem('dp_assets_warmed', 'true');
-          if (siteIntro) siteIntro.classList.add('fade-out');
-        }
-      }, 25);
-    }
-
-    if (document.readyState === 'loading') {
-      window.addEventListener('DOMContentLoaded', startSmartIntro);
-    } else {
-      startSmartIntro();
-    }
-
-    // Normalize tags array from item (supports legacy needsVerification + custom tags)
-    function getNormalizedTags(item) {
-      let list = [];
-      if (Array.isArray(item.tags)) {
-        list = item.tags.map(t => String(t).trim()).filter(Boolean);
-      } else if (typeof item.tags === 'string' && item.tags.trim()) {
-        list = item.tags.split(',').map(t => t.trim()).filter(Boolean);
-      }
-      if (item.needsVerification && !list.some(t => t.toLowerCase().includes('verify') || t.toLowerCase().includes('verification'))) {
-        list.push('VERIFY NEEDED');
-      }
-      return list;
-    }
-
-    // Pick subtle semantic color class based on tag text
-    function getTagColorClass(tagText) {
-      const t = tagText.toLowerCase();
-      if (t.includes('verify') || t.includes('verification') || t.includes('key') || t.includes('ads') && !t.includes('no ads')) {
-        return 'tag-warn';
-      }
-      if (t.includes('hot') || t.includes('best') || t.includes('top') || t.includes('pro') || t.includes('vip')) {
-        return 'tag-hot';
-      }
-      if (t.includes('free') || t.includes('no ads') || t.includes('fast') || t.includes('new') || t.includes('live')) {
-        return 'tag-good';
-      }
-      return '';
-    }
-
-    function renderTagsHTML(item) {
-      const tags = getNormalizedTags(item);
-      if (tags.length === 0) return '';
-      const badges = tags.slice(0, 2).map(tag => {
-        const cls = getTagColorClass(tag);
-        return `<span class="badge-tag ${cls}" title="${escapeHTML(tag)}">${escapeHTML(tag)}</span>`;
-      }).join('');
-      return `<div class="card-tags">${badges}</div>`;
-    }
-
-    function render() {
-      const grid = document.getElementById('portal-grid');
-      if (!grid) return;
-      grid.innerHTML = '';
-
-      // Render main portal cards as native <a> tags so mobile browsers never block new tabs
-      portals.forEach(p => {
-        const card = document.createElement('a');
-        card.className = 'card';
-        card.href = p.url || '#';
-        card.target = '_blank';
-        card.rel = 'noopener noreferrer';
-        card.addEventListener('click', () => trackClick(p.name));
-
-        const fallbackIcon = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(p.domain || '')}&sz=128`;
-
-        card.innerHTML = `
-          <img src="${escapeHTML(p.logo || fallbackIcon)}" alt="${escapeHTML(p.name)}" class="main-icon" width="50" height="50" loading="eager" decoding="async" onerror="this.onerror=null;this.src='${fallbackIcon}';">
-          <div class="card-info">
-            <h3>${escapeHTML(p.name)}</h3>
-            <span>${escapeHTML(p.domain)}</span>
-          </div>
-          ${renderTagsHTML(p)}
-        `;
-        grid.appendChild(card);
-      });
-
-      // Render MORE APPS Card
-      const moreCard = document.createElement('div');
-      moreCard.className = 'card more-apps-card';
-      moreCard.onclick = (e) => {
-        e.stopPropagation();
-        moreCard.classList.toggle('active');
+    // Logo: own logo -> Google favicon -> letter avatar (no infinite onerror loops)
+    function makeImg(it, cls, size) {
+      const img = el('img', cls);
+      img.alt = ''; img.decoding = 'async'; img.loading = 'eager'; img.referrerPolicy = 'no-referrer';
+      if (size) { img.width = size; img.height = size; }
+      const fb = 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(it.domain) + '&sz=128';
+      let step = it.logo ? 0 : 1;
+      img.src = it.logo || fb;
+      img.onerror = () => {
+        if (step === 0) { step = 1; img.src = fb; }
+        else { img.onerror = null; img.src = placeholder(it.name); }
       };
-
-      let subAppsHTML = '';
-      let subIconsHTML = '';
-      moreApps.forEach((sub, idx) => {
-        const fallbackIcon = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(sub.domain || '')}&sz=128`;
-        if (idx < 9) {
-          subIconsHTML += `<img src="${escapeHTML(sub.logo || fallbackIcon)}" alt="${escapeHTML(sub.name)}" loading="eager" decoding="async" onerror="this.onerror=null;this.src='${fallbackIcon}';">`;
-        }
-        const subTags = getNormalizedTags(sub);
-        const firstSubTag = subTags.length > 0
-          ? `<span class="badge-tag ${getTagColorClass(subTags[0])}" style="font-size:0.52rem; padding:2px 5px;">${escapeHTML(subTags[0])}</span>`
-          : '';
-
-        subAppsHTML += `
-          <a class="more-app-item" href="${escapeHTML(sub.url || '#')}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation(); trackClick('${escapeHTML(sub.name).replace(/'/g, "\\'")}');">
-            <div class="more-app-item-left">
-              <img src="${escapeHTML(sub.logo || fallbackIcon)}" alt="${escapeHTML(sub.name)}" class="more-app-icon" loading="eager" decoding="async" onerror="this.onerror=null;this.src='${fallbackIcon}';">
-              <span>${escapeHTML((sub.name || '').toUpperCase())}</span>
-            </div>
-            ${firstSubTag}
-          </a>
-        `;
-      });
-
-      moreCard.innerHTML = `
-        <div class="sub-grid-preview">
-          ${subIconsHTML}
-        </div>
-        <div class="card-info">
-          <h3>MORE APPS</h3>
-          <span>${moreApps.length} Additional Portals ▸</span>
-        </div>
-        <div class="more-apps-menu">
-          ${subAppsHTML}
-        </div>
-      `;
-
-      grid.appendChild(moreCard);
+      return img;
     }
 
-    // Close dropdown menu when clicking outside
-    document.addEventListener('click', () => {
-      document.querySelectorAll('.more-apps-card').forEach(card => card.classList.remove('active'));
+    function chips(tags, max) {
+      if (!tags.length) return null;
+      const wrap = el('div', 'tags');
+      tags.slice(0, max).forEach((t) => wrap.appendChild(el('em', '', t)));
+      if (tags.length > max) wrap.appendChild(el('em', 'more', '+' + (tags.length - max)));
+      return wrap;
+    }
+
+    const overlay = $('loading-overlay');
+    function clearOverlay() { if (overlay) overlay.classList.remove('active'); }
+    window.addEventListener('pageshow', clearOverlay);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) clearOverlay(); });
+
+    // Links are real <a target=_blank rel=noopener>: no popup-blocker issues, no tabnabbing
+    function openPortal(name) {
+      trackClick(name);
+      if (overlay) overlay.classList.add('active');
+      setTimeout(clearOverlay, 700);
+    }
+
+    function closeMenus() { document.querySelectorAll('.more-apps-card.active').forEach((c) => { c.classList.remove('active'); c.setAttribute('aria-expanded', 'false'); }); }
+    document.addEventListener('click', closeMenus);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { closeMenus(); const w = $('share-dropdown-wrapper'); if (w) w.classList.remove('active'); }
     });
 
-    render();
+    function render() {
+      const sig = JSON.stringify([portals, moreApps]);
+      if (sig === lastSig) return;
+      lastSig = sig;
+      const grid = $('portal-grid');
+      const frag = document.createDocumentFragment();
+
+      portals.forEach((p) => {
+        const a = el('a', 'card');
+        a.href = p.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        a.addEventListener('click', () => openPortal(p.name));
+        a.appendChild(makeImg(p, 'main-icon', 52));
+        const info = el('div', 'card-info');
+        info.append(el('h3', '', p.name), el('span', '', p.domain));
+        const tg = chips(p.tags, 3); if (tg) info.appendChild(tg);
+        a.appendChild(info);
+        if (p.needsVerification) {
+          const b = el('span', 'badge-verify');
+          b.append('Verification', document.createElement('br'), 'Needed');
+          a.appendChild(b);
+        }
+        frag.appendChild(a);
+      });
+
+      const more = el('div', 'card more-apps-card');
+      more.tabIndex = 0; more.setAttribute('role', 'button'); more.setAttribute('aria-haspopup', 'true'); more.setAttribute('aria-expanded', 'false');
+      const prev = el('div', 'sub-grid-preview');
+      moreApps.slice(0, 9).forEach((s2) => prev.appendChild(makeImg(s2)));
+      const info = el('div', 'card-info');
+      info.append(el('h3', '', 'MORE APPS'), el('span', '', moreApps.length + ' Additional Portals ▸'));
+      const menu = el('div', 'more-apps-menu');
+      menu.addEventListener('click', (e) => e.stopPropagation());
+      moreApps.forEach((s2) => {
+        const a = el('a', 'more-app-item');
+        a.href = s2.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        a.addEventListener('click', () => openPortal(s2.name));
+        const left = el('div', 'more-app-item-left');
+        left.append(makeImg(s2, 'more-app-icon', 22), el('span', '', s2.name.toUpperCase()));
+        const tg = chips(s2.tags, 2); if (tg) left.appendChild(tg);
+        a.appendChild(left);
+        menu.appendChild(a);
+      });
+      more.append(prev, info, menu);
+      const toggle = (e) => {
+        e.stopPropagation();
+        const open = !more.classList.contains('active');
+        closeMenus();
+        more.classList.toggle('active', open);
+        more.setAttribute('aria-expanded', String(open));
+      };
+      more.addEventListener('click', toggle);
+      more.addEventListener('keydown', (e) => { if (e.target === more && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(e); } });
+      frag.appendChild(more);
+
+      grid.replaceChildren(frag);
+    }
+
+    function applyConfig(cfg) {
+      portals = withFallback(cfg && cfg.portals, defaultPortals);
+      moreApps = withFallback(cfg && cfg.moreApps, defaultMoreApps);
+      render();
+    }
+
+    // 1) Instant paint from last-known config (repeat visits), else defaults
+    let cached = null;
+    try { cached = JSON.parse(SS.local.getItem(CFG_KEY) || 'null'); } catch (e) {}
+    applyConfig(cached);
+
+    // 2) Live sync, then refresh the cache
+    if (db) {
+      db.ref('siteConfig').on('value', (snap) => {
+        const c = snap.val();
+        if (!c) return;
+        try { SS.local.setItem(CFG_KEY, JSON.stringify({ portals: c.portals || null, moreApps: c.moreApps || null })); } catch (e) {}
+        applyConfig(c);
+      }, (err) => console.warn('Config sync failed', err && err.message));
+    }
+
+    // Intro: once per session, never blocks the page
+    (function intro() {
+      const box = $('site-intro');
+      if (!box || document.documentElement.classList.contains('no-intro')) return;
+      const fill = $('intro-progress-fill'), pt = $('intro-percent');
+      const t0 = performance.now(), dur = 500;
+      (function tick(now) {
+        const p = Math.min(1, (now - t0) / dur);
+        if (fill) fill.style.width = (p * 100) + '%';
+        if (pt) pt.textContent = Math.round(p * 100) + '%';
+        if (p < 1) requestAnimationFrame(tick);
+        else setTimeout(() => { box.classList.add('fade-out'); SS.session.setItem('dp_intro', '1'); }, 80);
+      })(t0);
+    })();
+
+    // Image cache: service worker keeps every logo, this warms them so they are stored on 1st visit
+    function warmImages() {
+      const urls = new Set(['load.png', 'share.png']);
+      [...portals, ...moreApps].forEach((x) => { if (x.logo) urls.add(x.logo); });
+      urls.forEach((u) => { const i = new Image(); i.referrerPolicy = 'no-referrer'; i.src = u; });
+    }
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .then(() => navigator.serviceWorker.ready)
+          .then(() => setTimeout(warmImages, 800))
+          .catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
