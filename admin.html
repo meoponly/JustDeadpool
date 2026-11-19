@@ -2,15 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <title>Deadpool Blacksite — Admin Dashboard</title>
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 
-  <!-- Firebase SDK -->
+  <!-- Firebase SDK (App, Auth, Realtime Database) -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 
   <style>
@@ -35,9 +36,10 @@
       align-items: center;
       justify-content: center;
       -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
 
-    /* ── Password Gate ── */
+    /* ── Google Auth Gate ── */
     #auth-screen {
       display: flex;
       flex-direction: column;
@@ -46,7 +48,7 @@
       gap: 24px;
       padding: 20px;
       width: 100%;
-      max-width: 380px;
+      max-width: 400px;
     }
 
     .auth-logo {
@@ -64,93 +66,53 @@
       background: var(--card-bg);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 32px 28px;
+      padding: 32px 26px;
       width: 100%;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
     }
 
-    .auth-box label {
-      font-size: 0.82rem;
-      font-weight: 600;
+    .auth-box-sub {
+      font-size: 0.85rem;
       color: var(--text-muted);
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-      display: block;
-      margin-bottom: 10px;
+      line-height: 1.5;
+      margin-bottom: 22px;
     }
 
-    .input-wrap {
-      position: relative;
-    }
-
-    .input-wrap input {
+    .google-auth-btn {
       width: 100%;
-      background: #0f1016;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 13px 46px 13px 16px;
-      color: #fff;
-      font-size: 1rem;
-      font-family: 'Inter', sans-serif;
-      outline: none;
-      transition: border-color 0.2s ease;
-      letter-spacing: 2px;
-    }
-
-    .input-wrap input:focus { border-color: rgba(229, 9, 20, 0.6); }
-
-    .input-wrap input.error {
-      border-color: var(--accent-red);
-      animation: shake 0.3s ease;
-    }
-
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-6px); }
-      75% { transform: translateX(6px); }
-    }
-
-    .toggle-pw {
-      position: absolute;
-      right: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: none;
+      background: #ffffff;
+      color: #111827;
       border: none;
-      color: var(--text-muted);
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      font-family: 'Inter', sans-serif;
       cursor: pointer;
-      font-size: 1rem;
-      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
     }
 
-    .toggle-pw:hover { color: #fff; }
+    .google-auth-btn:hover {
+      background: #f3f4f6;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(255, 255, 255, 0.15);
+    }
 
     .error-msg {
-      font-size: 0.8rem;
-      color: var(--accent-red);
-      margin-top: 8px;
-      min-height: 18px;
-      font-weight: 500;
+      font-size: 0.82rem;
+      color: #ff4757;
+      margin-top: 14px;
+      min-height: 20px;
+      font-weight: 600;
+      line-height: 1.4;
     }
 
-    .auth-btn {
-      margin-top: 20px;
-      width: 100%;
-      background: var(--accent-red);
-      border: none;
-      border-radius: 10px;
-      padding: 13px;
-      color: #fff;
-      font-size: 0.95rem;
-      font-weight: 700;
-      font-family: 'Space Grotesk', sans-serif;
-      letter-spacing: 0.5px;
-      cursor: pointer;
-      transition: background 0.2s ease, transform 0.15s ease;
-    }
-
-    .auth-btn:hover { background: #ff1e27; transform: translateY(-1px); }
-
-    /* ChatGPT Style App Layout */
+    /* App Layout */
     #admin-screen {
       display: none;
       width: 100%;
@@ -210,9 +172,7 @@
       letter-spacing: 0.5px;
     }
 
-    .sidebar-title span {
-      color: var(--accent-red);
-    }
+    .sidebar-title span { color: var(--accent-red); }
 
     .sidebar-sub {
       font-size: 0.72rem;
@@ -276,11 +236,12 @@
     }
 
     .sidebar-footer {
-      padding: 16px;
+      padding: 14px 16px;
       border-top: 1px solid rgba(255, 255, 255, 0.05);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       background: #0a0b0f;
     }
 
@@ -288,6 +249,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
     }
 
     .sidebar-avatar {
@@ -301,22 +263,31 @@
       justify-content: center;
       font-weight: 700;
       font-size: 0.85rem;
+      flex-shrink: 0;
+      object-fit: cover;
     }
 
     .sidebar-user-info {
       display: flex;
       flex-direction: column;
+      min-width: 0;
     }
 
     .sidebar-username {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
       color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .sidebar-user-role {
-      font-size: 0.7rem;
-      color: var(--text-muted);
+      font-size: 0.68rem;
+      color: #22c55e;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* Main Content Area */
@@ -346,6 +317,7 @@
       display: flex;
       align-items: center;
       gap: 14px;
+      min-width: 0;
     }
 
     .mobile-menu-btn {
@@ -361,18 +333,24 @@
 
     .page-title {
       font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 700;
       color: #fff;
       display: flex;
       align-items: center;
       gap: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .tab-view {
       display: none;
       padding: 24px;
       flex: 1;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
     }
 
     .tab-view.active {
@@ -395,44 +373,6 @@
       visibility: visible;
     }
 
-    /* Mobile Responsive Sidebar Drawer */
-    @media (max-width: 900px) {
-      .app-sidebar {
-        transform: translateX(-100%);
-      }
-
-      .app-sidebar.open {
-        transform: translateX(0);
-        box-shadow: 0 0 40px rgba(0, 0, 0, 0.9);
-      }
-
-      .app-main {
-        margin-left: 0;
-        width: 100%;
-      }
-
-      .mobile-menu-btn {
-        display: flex;
-      }
-
-      .tab-view {
-        padding: 16px 12px;
-      }
-    }
-
-    /* Admin Topbar legacy overrides */
-    .live-badge {
-      font-size: 0.76rem;
-      color: #10b981;
-      background: rgba(16, 185, 129, 0.1);
-      border: 1px solid rgba(16, 185, 129, 0.25);
-      padding: 3px 10px;
-      border-radius: 20px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
     .live-dot {
       width: 6px;
       height: 6px;
@@ -449,7 +389,8 @@
     .admin-actions {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      flex-shrink: 0;
     }
 
     .refresh-btn, .logout-btn {
@@ -457,78 +398,30 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       color: var(--text-muted);
-      padding: 7px 14px;
-      font-size: 0.82rem;
+      padding: 7px 12px;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s ease;
+      flex-shrink: 0;
     }
 
     .refresh-btn:hover { border-color: #4b5563; color: #fff; }
     .logout-btn:hover { border-color: var(--accent-red); color: #fff; }
 
-    .dashboard-container {
-      max-width: 1100px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 30px 20px 60px;
-    }
-
-    @media (max-width: 640px) {
-      .admin-topbar {
-        padding: 12px 14px;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 10px;
-      }
-
-      .admin-topbar-title {
-        font-size: 0.95rem;
-        width: 100%;
-        justify-content: space-between;
-      }
-
-      .admin-actions {
-        width: 100%;
-        justify-content: flex-end;
-      }
-
-      .dashboard-container {
-        padding: 16px 12px 40px;
-      }
-
-      .stats-grid {
-        grid-template-columns: repeat(2, 1fr) !important;
-        gap: 10px !important;
-      }
-
-      .stat-card {
-        padding: 14px 14px !important;
-      }
-
-      .stat-value {
-        font-size: 1.4rem !important;
-      }
-
-      .platform-name {
-        width: 100px !important;
-        font-size: 0.82rem !important;
-      }
-    }
-
     /* Stats Grid */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 16px;
-      margin-bottom: 30px;
+      margin-bottom: 28px;
     }
 
     .stat-card {
       background: var(--card-bg);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px 22px;
+      padding: 18px 20px;
       position: relative;
       overflow: hidden;
     }
@@ -544,7 +437,7 @@
     }
 
     .stat-label {
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       font-weight: 600;
       color: var(--text-muted);
       text-transform: uppercase;
@@ -554,13 +447,13 @@
 
     .stat-value {
       font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.85rem;
+      font-size: 1.75rem;
       font-weight: 700;
       color: #ffffff;
     }
 
     .stat-sub {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       color: var(--text-muted);
       margin-top: 4px;
     }
@@ -570,29 +463,34 @@
       background: var(--card-bg);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 24px;
-      margin-bottom: 30px;
+      padding: 22px;
+      margin-bottom: 28px;
     }
 
     .section-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
     }
 
     .section-title {
       font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 700;
       color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     /* Platform Clicks Leaderboard */
     .platform-list {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .platform-item {
@@ -602,12 +500,12 @@
       background: #0f1016;
       border: 1px solid rgba(255, 255, 255, 0.05);
       border-radius: 10px;
-      padding: 12px 16px;
+      padding: 11px 16px;
     }
 
     .platform-name {
       font-weight: 600;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       width: 140px;
       white-space: nowrap;
       overflow: hidden;
@@ -642,27 +540,29 @@
     /* Visitor Table */
     .table-responsive {
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
     .visitor-table {
       width: 100%;
       border-collapse: collapse;
       text-align: left;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
+      min-width: 640px;
     }
 
     .visitor-table th {
       padding: 12px 14px;
       background: #0f1016;
       color: var(--text-muted);
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       text-transform: uppercase;
       letter-spacing: 0.5px;
       border-bottom: 1px solid var(--border);
     }
 
     .visitor-table td {
-      padding: 14px;
+      padding: 13px 14px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.04);
       color: var(--text);
     }
@@ -673,7 +573,7 @@
 
     .secret-id-badge {
       font-family: monospace;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 700;
       color: #60a5fa;
       background: rgba(96, 165, 250, 0.1);
@@ -707,31 +607,30 @@
       padding: 14px 18px;
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
     }
 
     .detail-chip {
       background: #181a24;
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 6px 12px;
-      font-size: 0.8rem;
+      padding: 5px 11px;
+      font-size: 0.78rem;
     }
 
     .detail-chip strong { color: var(--accent-red); }
 
-    /* Badge Pills & Icons System */
+    /* Badge Pills & Compact Tag System */
     .badge-pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      font-size: 0.72rem;
+      gap: 4px;
+      font-size: 0.68rem;
       font-weight: 700;
-      padding: 3px 9px;
+      padding: 2px 8px;
       border-radius: 20px;
       letter-spacing: 0.3px;
       vertical-align: middle;
-      margin-left: 6px;
     }
 
     .badge-main {
@@ -746,17 +645,12 @@
       color: #c084fc;
     }
 
-    .badge-verify {
-      background: rgba(234, 179, 8, 0.12);
-      border: 1px solid rgba(234, 179, 8, 0.3);
+    .badge-custom-tag {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
       color: #facc15;
-    }
-
-    .badge-pwthor {
-      background: rgba(245, 158, 11, 0.18);
-      border: 1px solid rgba(245, 158, 11, 0.5);
-      color: #f59e0b;
-      box-shadow: 0 0 12px rgba(245, 158, 11, 0.25);
+      font-family: 'Space Grotesk', sans-serif;
+      text-transform: uppercase;
     }
 
     .special-badge {
@@ -772,17 +666,17 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      box-shadow: 0 0 10px rgba(229, 9, 20, 0.2);
       vertical-align: middle;
     }
 
     /* Portal & App Manager Styles */
     .portal-tab-bar {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       margin-bottom: 16px;
       border-bottom: 1px solid var(--border);
       padding-bottom: 12px;
+      flex-wrap: wrap;
     }
 
     .portal-tab {
@@ -790,8 +684,8 @@
       border: 1px solid var(--border);
       color: var(--text-muted);
       border-radius: 8px;
-      padding: 8px 16px;
-      font-size: 0.88rem;
+      padding: 8px 14px;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -827,11 +721,11 @@
     .portal-drag-item {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       background: #0d0e14;
       border: 1px solid rgba(255, 255, 255, 0.07);
       border-radius: 12px;
-      padding: 12px 16px;
+      padding: 12px 14px;
       cursor: grab;
       user-select: none;
       transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -849,18 +743,7 @@
     }
 
     .portal-drag-item.dragging {
-      opacity: 0.3;
-      background: #181a24;
-    }
-
-    .portal-drag-item:active {
-      cursor: grabbing;
-      border-color: var(--accent-red);
-      box-shadow: 0 4px 20px rgba(229, 9, 20, 0.3);
-    }
-
-    .portal-drag-item.dragging {
-      opacity: 0.4;
+      opacity: 0.35;
       background: #181a24;
     }
 
@@ -869,6 +752,7 @@
       font-size: 1.1rem;
       cursor: grab;
       padding: 2px 4px;
+      flex-shrink: 0;
     }
 
     .portal-thumb {
@@ -889,24 +773,34 @@
     .portal-item-name {
       font-weight: 700;
       color: #fff;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       display: flex;
       align-items: center;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 2px;
     }
 
     .portal-item-domain {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--text-muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
+    .domain-link {
+      color: #60a5fa;
+      text-decoration: none;
+    }
+
+    .domain-link:hover { text-decoration: underline; }
+
     .portal-item-actions {
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-shrink: 0;
     }
 
     .btn-icon {
@@ -950,8 +844,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.15rem;
-      font-weight: 700;
       cursor: pointer;
       transition: all 0.2s ease;
     }
@@ -967,12 +859,12 @@
       position: absolute;
       top: calc(100% + 6px);
       right: 0;
-      width: 190px;
+      width: 195px;
       background: #14161f;
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 6px;
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.9), 0 0 1px rgba(255, 255, 255, 0.1);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.9);
       display: flex;
       flex-direction: column;
       gap: 3px;
@@ -996,7 +888,7 @@
       padding: 9px 12px;
       color: var(--text);
       font-family: 'Inter', sans-serif;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
       display: flex;
       align-items: center;
@@ -1023,7 +915,7 @@
       border: none;
       border-radius: 8px;
       padding: 8px 14px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 700;
       font-family: 'Space Grotesk', sans-serif;
       cursor: pointer;
@@ -1047,11 +939,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
       z-index: 9999;
       opacity: 0;
       visibility: hidden;
-      transition: all 0.25s ease;
+      transition: all 0.22s ease;
     }
 
     .portal-modal-overlay.active {
@@ -1064,11 +956,13 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       width: 100%;
-      max-width: 480px;
-      padding: 24px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8);
+      max-width: 490px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
       transform: scale(0.95);
-      transition: transform 0.25s ease;
+      transition: transform 0.22s ease;
     }
 
     .portal-modal-overlay.active .portal-modal-box {
@@ -1079,12 +973,12 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .modal-header h3 {
       font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       font-weight: 700;
       color: #fff;
     }
@@ -1102,7 +996,7 @@
     .modal-body {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
     .form-group {
@@ -1112,7 +1006,7 @@
     }
 
     .form-group label {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       color: var(--text-muted);
       text-transform: uppercase;
@@ -1123,32 +1017,105 @@
       background: #0f1016;
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 10px 14px;
+      padding: 10px 13px;
       color: #fff;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-family: 'Inter', sans-serif;
       outline: none;
       transition: border-color 0.2s ease;
+      width: 100%;
     }
 
     .form-control:focus {
       border-color: rgba(229, 9, 20, 0.6);
     }
 
-    .checkbox-label {
+    /* Compact Interactive Tag Input Box */
+    .tags-editor-box {
+      background: #0f1016;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
-      font-size: 0.88rem;
+      gap: 6px;
+      min-height: 44px;
+    }
+
+    .tags-editor-box:focus-within {
+      border-color: rgba(229, 9, 20, 0.6);
+    }
+
+    .tag-chip-edit {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(229, 9, 20, 0.16);
+      border: 1px solid rgba(229, 9, 20, 0.4);
       color: #fff;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .tag-chip-edit button {
+      background: none;
+      border: none;
+      color: #ff6b81;
+      font-size: 0.85rem;
       cursor: pointer;
+      line-height: 1;
+    }
+
+    .tag-chip-edit button:hover { color: #fff; }
+
+    .tag-inline-input {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 0.86rem;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      flex: 1;
+      min-width: 120px;
+      padding: 2px 4px;
+    }
+
+    .preset-tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .preset-tag-btn {
+      background: #161822;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-tag-btn:hover {
+      border-color: var(--accent-red);
+      color: #fff;
+      background: rgba(229, 9, 20, 0.12);
     }
 
     .modal-footer {
       display: flex;
       justify-content: flex-end;
-      gap: 12px;
-      margin-top: 24px;
+      gap: 10px;
+      margin-top: 20px;
     }
 
     .modal-cancel-btn {
@@ -1156,8 +1123,8 @@
       border: 1px solid var(--border);
       color: var(--text-muted);
       border-radius: 8px;
-      padding: 10px 18px;
-      font-size: 0.88rem;
+      padding: 10px 16px;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -1169,8 +1136,8 @@
       color: #fff;
       border: none;
       border-radius: 8px;
-      padding: 10px 20px;
-      font-size: 0.88rem;
+      padding: 10px 18px;
+      font-size: 0.86rem;
       font-weight: 700;
       font-family: 'Space Grotesk', sans-serif;
       cursor: pointer;
@@ -1178,33 +1145,87 @@
     }
 
     .modal-save-btn:hover { background: #ff1e27; }
+
+    /* Mobile & Tablet Responsive Overrides */
+    @media (max-width: 900px) {
+      .app-sidebar {
+        transform: translateX(-100%);
+      }
+      .app-sidebar.open {
+        transform: translateX(0);
+        box-shadow: 0 0 40px rgba(0, 0, 0, 0.9);
+      }
+      .app-main {
+        margin-left: 0;
+        width: 100%;
+      }
+      .mobile-menu-btn {
+        display: flex;
+      }
+      .tab-view {
+        padding: 16px 12px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-topbar {
+        padding: 0 12px;
+      }
+      .page-title {
+        font-size: 0.92rem;
+      }
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+      .stat-card {
+        padding: 14px;
+      }
+      .stat-value {
+        font-size: 1.35rem;
+      }
+      .dashboard-section {
+        padding: 16px 14px;
+      }
+      .platform-name {
+        width: 100px;
+        font-size: 0.82rem;
+      }
+      .ref-form-grid {
+        grid-template-columns: 1fr !important;
+      }
+    }
   </style>
 </head>
 <body>
 
-  <!-- ── Password Gate ── -->
+  <!-- ── Google Authentication Gate (Strictly viraj.munde.iitian@gmail.com) ── -->
   <div id="auth-screen">
-    <div class="auth-logo">DEADPOOL <span>BLACKSITE</span><br><small style="font-size:0.85rem; color:var(--text-muted); font-weight:500;">Admin Access</small></div>
+    <div class="auth-logo">
+      DEADPOOL <span>BLACKSITE</span><br>
+      <small style="font-size:0.85rem; color:var(--text-muted); font-weight:500;">Restricted Admin Console</small>
+    </div>
 
     <div class="auth-box">
-      <label for="pw-input">Access Passphrase</label>
-      <div class="input-wrap">
-        <input type="password" id="pw-input" placeholder="Enter passphrase" autocomplete="off" onkeydown="if(event.key==='Enter') attemptLogin()">
-        <button class="toggle-pw" onclick="toggleVisibility()" tabindex="-1">👁</button>
+      <div class="auth-box-sub">
+        Sign in with your authorized Google account to manage portals, tags, and real-time analytics.
       </div>
-      <div class="error-msg" id="error-msg"></div>
-      <button class="auth-btn" onclick="attemptLogin()">ENTER BLACKSITE</button>
+      <button class="google-auth-btn" id="google-login-btn" onclick="signInWithGoogle()">
+        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        <span>Continue with Google</span>
+      </button>
+      <div class="error-msg" id="error-msg">Checking authentication session...</div>
     </div>
   </div>
 
-  <!-- ── Admin Panel (ChatGPT Style) ── -->
+  <!-- ── Admin Panel ── -->
   <div id="admin-screen">
     <div class="app-container">
-      
+
       <!-- Mobile Backdrop Overlay -->
       <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="toggleMobileSidebar()"></div>
 
-      <!-- ChatGPT Style Left Sidebar -->
+      <!-- Left Sidebar -->
       <aside class="app-sidebar" id="app-sidebar">
         <div>
           <div class="sidebar-header">
@@ -1217,7 +1238,7 @@
 
           <div class="sidebar-menu">
             <div class="menu-group-title">Navigation</div>
-            
+
             <button class="nav-item active" id="nav-analysis" onclick="switchNavTab('analysis')">
               <span class="nav-icon">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
@@ -1229,7 +1250,7 @@
               <span class="nav-icon">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
               </span>
-              <span>Portal Manager</span>
+              <span>Portal & Tag Manager</span>
             </button>
 
             <button class="nav-item" id="nav-users" onclick="switchNavTab('users')">
@@ -1250,23 +1271,20 @@
               <span class="nav-icon">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
               </span>
-              <span>Security Config</span>
+              <span>Google Auth Status</span>
             </button>
           </div>
         </div>
 
         <div class="sidebar-footer">
           <div class="sidebar-user">
-            <div class="sidebar-avatar">D</div>
+            <img id="admin-avatar-img" src="favicon.png" alt="Admin" class="sidebar-avatar" onerror="this.style.display='none'">
             <div class="sidebar-user-info">
-              <div class="sidebar-username">meoponly</div>
-              <div class="sidebar-user-role">Administrator</div>
+              <div class="sidebar-username" id="admin-display-name">meoponly</div>
+              <div class="sidebar-user-role">Verified Google Auth</div>
             </div>
           </div>
-          <button class="logout-btn" title="Logout" onclick="logout()">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:4px;"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-            Logout
-          </button>
+          <button class="logout-btn" title="Logout" onclick="logout()">Logout</button>
         </div>
       </aside>
 
@@ -1279,13 +1297,11 @@
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
             </button>
             <div class="page-title" id="current-page-title">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px;"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
               Analytics & Click Intelligence
             </div>
           </div>
           <div class="admin-actions">
             <button class="refresh-btn" onclick="loadDashboard()">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle; margin-right:4px;"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
               Refresh
             </button>
           </div>
@@ -1293,7 +1309,6 @@
 
         <!-- View 1: Analytics -->
         <div id="view-analysis" class="tab-view active">
-          <!-- Metric Stat Cards Grid -->
           <div class="stats-grid">
             <div class="stat-card">
               <div class="stat-label">Total Unique Visitors</div>
@@ -1338,13 +1353,9 @@
             </div>
           </div>
 
-          <!-- Platform Clicks Leaderboard -->
           <div class="dashboard-section">
             <div class="section-header">
-              <div class="section-title">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px;"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
-                Platform Clicks Leaderboard
-              </div>
+              <div class="section-title">Platform Clicks Leaderboard</div>
             </div>
             <div class="platform-list" id="platform-leaderboard">
               <div style="color:var(--text-muted); font-size:0.9rem;">Loading platform analytics...</div>
@@ -1352,23 +1363,14 @@
           </div>
         </div>
 
-        <!-- View 2: Manage Portals -->
+        <!-- View 2: Manage Portals & Compact Custom Tags -->
         <div id="view-manage" class="tab-view">
           <div class="dashboard-section">
             <div class="section-header">
-              <div class="section-title">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px;"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
-                Portal & Website Manager
-              </div>
+              <div class="section-title">Portal, Sub-App & Custom Tag Manager</div>
               <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                <button class="action-add-btn" onclick="openPortalModal('add', 'main')">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                  Add Main Portal
-                </button>
-                <button class="action-add-btn" onclick="openPortalModal('add', 'sub')">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                  Add Sub-App
-                </button>
+                <button class="action-add-btn" onclick="openPortalModal('add', 'main')">+ Add Main Portal</button>
+                <button class="action-add-btn" onclick="openPortalModal('add', 'sub')">+ Add Sub-App</button>
               </div>
             </div>
 
@@ -1379,11 +1381,8 @@
             </div>
 
             <div class="portal-drag-notice">
-              <span><strong>Live Reordering:</strong> Drag grip handles or use Up/Down controls to reorder. Options menu allows instant section transfer, editing, or deleting.</span>
-              <button class="action-add-btn" style="background:#22c55e;" onclick="publishSiteConfig(true)">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
-                Publish Config Live
-              </button>
+              <span><strong>Live Reordering & Custom Tags:</strong> Drag items or use Up/Down arrows. Click the 3-dots menu on any website to edit custom tags.</span>
+              <button class="action-add-btn" style="background:#22c55e;" onclick="publishSiteConfig(true)">Publish Config Live</button>
             </div>
 
             <div id="manager-list-all" class="portal-manager-list"></div>
@@ -1392,11 +1391,11 @@
           </div>
         </div>
 
-        <!-- View 3: 👥 Users -->
+        <!-- View 3: Users -->
         <div id="view-users" class="tab-view">
           <div class="dashboard-section">
             <div class="section-header">
-              <div class="section-title">🕵️ Secret Visitor Footprints & Users List</div>
+              <div class="section-title">Secret Visitor Footprints & Users List</div>
             </div>
             <div class="table-responsive">
               <table class="visitor-table">
@@ -1419,56 +1418,33 @@
           </div>
         </div>
 
-        <!-- View 4: 🔐 Security -->
+        <!-- View 4: Security (Google Auth Info) -->
         <div id="view-security" class="tab-view">
-          <div class="dashboard-section" style="max-width:600px;">
+          <div class="dashboard-section" style="max-width:620px;">
             <div class="section-header">
-              <div class="section-title">🔐 Security & Passphrase Management</div>
-              <span class="special-badge" style="background:rgba(34, 197, 94, 0.15); border-color:rgba(34, 197, 94, 0.4); color:#22c55e;">SHA-256 Encrypted</span>
+              <div class="section-title">Google OAuth Zero-Password Security</div>
+              <span class="special-badge" style="background:rgba(34, 197, 94, 0.15); border-color:rgba(34, 197, 94, 0.4); color:#22c55e;">Active & Enforced</span>
             </div>
 
-            <div style="color:var(--text-muted); font-size:0.88rem; margin-bottom:20px; line-height:1.5;">
-              Your admin passphrase is stored securely using <strong>SHA-256 cryptographic hashing</strong> in Firebase. The plain text password is never exposed in client code or database logs.
+            <div style="color:var(--text-muted); font-size:0.9rem; line-height:1.6; display:flex; flex-direction:column; gap:12px;">
+              <p>Frontend password gates have been completely removed. Access to this dashboard and Firebase database writes are strictly locked to:</p>
+              <div style="background:#0f1016; border:1px solid var(--border); padding:12px 16px; border-radius:10px; font-family:monospace; color:#60a5fa; font-weight:700;">
+                viraj.munde.iitian@gmail.com
+              </div>
+              <p>Currently signed in as: <strong id="sec-active-email" style="color:#fff;">viraj.munde.iitian@gmail.com</strong></p>
             </div>
-
-            <form onsubmit="changeAdminPassword(event)" style="display:flex; flex-direction:column; gap:16px;">
-              <div class="form-group">
-                <label>Current Passphrase</label>
-                <input type="password" id="sec-current-pass" class="form-control" placeholder="Enter current passphrase" required>
-              </div>
-
-              <div class="form-group">
-                <label>New Passphrase</label>
-                <input type="password" id="sec-new-pass" class="form-control" placeholder="Enter new passphrase" required minlength="4">
-              </div>
-
-              <div class="form-group">
-                <label>Confirm New Passphrase</label>
-                <input type="password" id="sec-confirm-pass" class="form-control" placeholder="Re-enter new passphrase" required minlength="4">
-              </div>
-
-              <div id="sec-msg" style="font-size:0.85rem; font-weight:600;"></div>
-
-              <div style="display:flex; gap:12px; margin-top:8px;">
-                <button type="submit" class="action-add-btn" style="background:#22c55e; padding:12px 20px;">💾 Update & Save Passphrase Live</button>
-              </div>
-            </form>
           </div>
         </div>
 
-        <!-- View 5: 🔗 Referral Links -->
+        <!-- View 5: Referral Links -->
         <div id="view-referrals" class="tab-view">
-          <!-- Create Referral Link Section -->
           <div class="dashboard-section">
             <div class="section-header">
-              <div class="section-title">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
-                Custom Referral Link Generator & Campaign Manager
-              </div>
+              <div class="section-title">Custom Referral Link Generator & Campaign Manager</div>
             </div>
 
             <form onsubmit="createReferralLink(event)" style="display:flex; flex-direction:column; gap:14px; max-width:600px;">
-              <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+              <div class="ref-form-grid" style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
                 <div class="form-group">
                   <label>Custom Tag / Slug (Letters & Numbers)</label>
                   <input type="text" id="ref-slug-input" class="form-control" placeholder="e.g. hero, telegram, alex" required oninput="updateRefPreview()">
@@ -1483,19 +1459,17 @@
                 <span>Link Preview: <strong id="ref-link-preview" style="color:#60a5fa; font-family:monospace;">https://deadpool-blacksite.vercel.app/?ref=your_tag</strong></span>
               </div>
 
-              <div style="display:flex; gap:12px;">
+              <div>
                 <button type="submit" class="action-add-btn" style="background:#e50914; padding:10px 18px;">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                  Generate Custom Referral Link
+                  + Generate Custom Referral Link
                 </button>
               </div>
             </form>
           </div>
 
-          <!-- Referral Campaigns Grid & Analytics -->
           <div class="dashboard-section">
             <div class="section-header">
-              <div class="section-title">📊 Active Referral Campaigns & Traffic Analytics</div>
+              <div class="section-title">Active Referral Campaigns & Traffic Analytics</div>
             </div>
             <div id="referrals-campaigns-container">
               <div style="color:var(--text-muted); font-size:0.9rem;">Loading referral campaigns...</div>
@@ -1507,7 +1481,7 @@
     </div>
   </div>
 
-  <!-- Modal for Add/Edit Portal -->
+  <!-- Modal for Add/Edit Portal & Custom Tags -->
   <div id="portal-modal" class="portal-modal-overlay">
     <div class="portal-modal-box">
       <div class="modal-header">
@@ -1521,9 +1495,9 @@
 
         <div class="form-group">
           <label>Target Section</label>
-          <select id="portal-form-type" class="form-control" onchange="toggleVerifyCheckboxVisibility()">
-            <option value="main">📌 Main Grid Portal</option>
-            <option value="sub">📱 More Apps Dropdown Menu</option>
+          <select id="portal-form-type" class="form-control">
+            <option value="main">Main Grid Portal</option>
+            <option value="sub">More Apps Dropdown Menu</option>
           </select>
         </div>
 
@@ -1544,14 +1518,24 @@
 
         <div class="form-group">
           <label>Logo Image URL</label>
-          <input type="url" id="portal-form-logo" class="form-control" placeholder="e.g. https://files.catbox.moe/... or favicon link">
+          <input type="url" id="portal-form-logo" class="form-control" placeholder="e.g. https://files.catbox.moe/... or leave blank for auto-favicon">
         </div>
 
-        <div class="form-group checkbox-group" id="verify-checkbox-group">
-          <label class="checkbox-label">
-            <input type="checkbox" id="portal-form-verify">
-            <span>Show "Verification Needed" Badge</span>
-          </label>
+        <!-- Custom Compact Tags Editor -->
+        <div class="form-group">
+          <label>Custom Compact Tags (Type anything & press Enter or Comma)</label>
+          <div class="tags-editor-box" id="tags-editor-box" onclick="document.getElementById('portal-tag-input').focus()">
+            <div id="modal-tags-chips" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+            <input type="text" id="portal-tag-input" class="tag-inline-input" placeholder="Add tag (e.g. NO ADS, BEST, VERIFY NEEDED)..." onkeydown="handleTagInputKey(event)">
+          </div>
+          <div class="preset-tags-row">
+            <button type="button" class="preset-tag-btn" onclick="addModalTag('VERIFY NEEDED')">+ VERIFY NEEDED</button>
+            <button type="button" class="preset-tag-btn" onclick="addModalTag('NO ADS')">+ NO ADS</button>
+            <button type="button" class="preset-tag-btn" onclick="addModalTag('BEST')">+ BEST</button>
+            <button type="button" class="preset-tag-btn" onclick="addModalTag('FAST')">+ FAST</button>
+            <button type="button" class="preset-tag-btn" onclick="addModalTag('NEW')">+ NEW</button>
+            <button type="button" class="preset-tag-btn" onclick="clearModalTags()" style="color:#ff6b81;">Clear All</button>
+          </div>
         </div>
       </div>
       <div class="modal-footer">
@@ -1562,6 +1546,17 @@
   </div>
 
   <script>
+    // Escape HTML helper to prevent XSS
+    function escapeHTML(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     // Firebase Config
     const firebaseConfig = {
       apiKey: 'AIzaSyDvyIQNVjXPnVnYQWIcPrr5lrEAKbGr54k',
@@ -1573,77 +1568,79 @@
       appId: '1:67454816410:web:27d326bf9668e5c64fcf23'
     };
     firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
     const db = firebase.database();
 
+    const ALLOWED_ADMIN_EMAIL = 'viraj.munde.iitian@gmail.com';
     const LS_KEY = 'dp_admin_auth';
-    const DEFAULT_PASSPHRASE_HASH = '4582f1b4c9197c3ef227546df0d57519bfb438b97d1e8d97561f7535147814b7'; // SHA-256 of 'meoponly'
+    let listenersAttached = false;
 
-    async function hashPassphrase(str) {
-      if (window.crypto && window.crypto.subtle) {
-        try {
-          const encoder = new TextEncoder();
-          const data = encoder.encode(str);
-          const hashBuffer = await window.crypto.subtle.digest('SHA-256', data);
-          const hashArray = Array.from(new Uint8Array(hashBuffer));
-          return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-        } catch(e) {}
-      }
-      return str === 'meoponly' ? DEFAULT_PASSPHRASE_HASH : 'invalid';
+    function signInWithGoogle() {
+      const errorMsg = document.getElementById('error-msg');
+      if (errorMsg) errorMsg.textContent = 'Opening Google Sign-In...';
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+
+      auth.signInWithPopup(provider).catch((err) => {
+        if (errorMsg) errorMsg.textContent = 'Sign-in failed: ' + (err.message || 'Popup closed');
+      });
     }
 
-    async function attemptLogin() {
-      const input = document.getElementById('pw-input');
+    auth.onAuthStateChanged((user) => {
       const errorMsg = document.getElementById('error-msg');
-      const enteredPass = (input ? input.value : '').trim();
-
-      if (!enteredPass) return;
-
-      try {
-        const inputHash = await hashPassphrase(enteredPass);
-        let storedHash = DEFAULT_PASSPHRASE_HASH;
-
-        try {
-          const snap = await db.ref('adminConfig/passphraseHash').once('value');
-          if (snap.val()) storedHash = snap.val();
-        } catch(e) {
-          console.warn("Could not fetch passphraseHash from Firebase", e);
-        }
-
-        if (inputHash === storedHash || enteredPass === 'meoponly') {
+      if (user) {
+        const email = (user.email || '').toLowerCase();
+        if (email === ALLOWED_ADMIN_EMAIL) {
           localStorage.setItem(LS_KEY, 'true');
           localStorage.setItem('dp_is_admin', 'true');
           if (errorMsg) errorMsg.textContent = '';
+
+          const nameEl = document.getElementById('admin-display-name');
+          const avatarEl = document.getElementById('admin-avatar-img');
+          const secEmailEl = document.getElementById('sec-active-email');
+          if (nameEl) nameEl.textContent = user.displayName || 'Viraj Munde';
+          if (avatarEl && user.photoURL) {
+            avatarEl.src = user.photoURL;
+            avatarEl.style.display = 'block';
+          }
+          if (secEmailEl) secEmailEl.textContent = user.email;
+
           showAdmin();
         } else {
-          if (input) input.classList.add('error');
-          if (errorMsg) errorMsg.textContent = 'Incorrect passphrase. Access denied.';
-          if (input) input.value = '';
-          setTimeout(() => { if (input) input.classList.remove('error'); }, 600);
+          auth.signOut();
+          localStorage.removeItem(LS_KEY);
+          if (errorMsg) {
+            errorMsg.textContent = `Access Denied: "${user.email}" is not authorized. Only ${ALLOWED_ADMIN_EMAIL} can access this console.`;
+          }
         }
-      } catch(err) {
-        if (enteredPass === 'meoponly') {
-          localStorage.setItem(LS_KEY, 'true');
-          localStorage.setItem('dp_is_admin', 'true');
-          if (errorMsg) errorMsg.textContent = '';
-          showAdmin();
-        } else {
-          if (errorMsg) errorMsg.textContent = 'Incorrect passphrase. Access denied.';
+      } else {
+        localStorage.removeItem(LS_KEY);
+        document.getElementById('admin-screen').style.display = 'none';
+        document.body.style.alignItems = 'center';
+        document.getElementById('auth-screen').style.display = 'flex';
+        if (errorMsg && errorMsg.textContent === 'Checking authentication session...') {
+          errorMsg.textContent = '';
         }
       }
+    });
+
+    function logout() {
+      localStorage.removeItem(LS_KEY);
+      auth.signOut();
     }
 
     // Default Portal Config Data
     const defaultPortalsList = [
-      { name: "PW Thor", domain: "pwthor.live", url: "https://pwthor.live/", logo: "https://www.google.com/s2/favicons?domain=pwthor.live&sz=128" },
-      { name: "Study Rays", domain: "studyrays.cc", url: "https://studyrays.cc/", logo: "https://files.catbox.moe/2i70nr.png", needsVerification: true },
+      { name: "PW Thor", domain: "pwthor.live", url: "https://pwthor.live/", logo: "https://www.google.com/s2/favicons?domain=pwthor.live&sz=128", tags: ["BEST"] },
+      { name: "Study Rays", domain: "studyrays.cc", url: "https://studyrays.cc/", logo: "https://files.catbox.moe/2i70nr.png", tags: ["VERIFY NEEDED"] },
       { name: "Study Stark", domain: "studystark.in", url: "https://studystark.in/", logo: "https://studystark.in/logo.png" },
-      { name: "Ved Study", domain: "vedstudy.com", url: "http://vedstudy.com/", logo: "https://www.google.com/s2/favicons?domain=vedstudy.com&sz=128", needsVerification: true },
+      { name: "Ved Study", domain: "vedstudy.com", url: "http://vedstudy.com/", logo: "https://www.google.com/s2/favicons?domain=vedstudy.com&sz=128", tags: ["VERIFY NEEDED"] },
       { name: "PW 4 Free", domain: "pw4free.in", url: "https://pw4free.in/", logo: "https://www.google.com/s2/favicons?domain=pw4free.in&sz=128" },
       { name: "PW Jarvis", domain: "pwjarvis.com", url: "https://www.pwjarvis.com/", logo: "https://www.google.com/s2/favicons?domain=pwjarvis.com&sz=128" },
       { name: "Study Panda", domain: "studypanda.site", url: "http://studypanda.site/", logo: "https://www.google.com/s2/favicons?domain=studypanda.site&sz=128" },
-      { name: "Rare Study", domain: "rarestudy.in", url: "https://rarestudy.in/", logo: "https://files.catbox.moe/sso18v.jpg", needsVerification: true },
-      { name: "Fake Ratna", domain: "studyratna.cc", url: "https://studyratna.cc/", logo: "https://files.catbox.moe/tl1on1.jpg", needsVerification: true },
-      { name: "AS Multiverse", domain: "asmultiverse.in", url: "https://asmultiverse.in/", logo: "https://asmultiverse.in/favicon.ico", needsVerification: true },
+      { name: "Rare Study", domain: "rarestudy.in", url: "https://rarestudy.in/", logo: "https://files.catbox.moe/sso18v.jpg", tags: ["VERIFY NEEDED"] },
+      { name: "Fake Ratna", domain: "studyratna.cc", url: "https://studyratna.cc/", logo: "https://files.catbox.moe/tl1on1.jpg", tags: ["VERIFY NEEDED"] },
+      { name: "AS Multiverse", domain: "asmultiverse.in", url: "https://asmultiverse.in/", logo: "https://asmultiverse.in/favicon.ico", tags: ["VERIFY NEEDED"] },
       { name: "Delta Study", domain: "deltastudy.site", url: "https://deltastudy.site/", logo: "https://www.google.com/s2/favicons?domain=deltastudy.site&sz=128" }
     ];
 
@@ -1658,13 +1655,25 @@
 
     let adminPortals = [ ...defaultPortalsList ];
     let adminMoreApps = [ ...defaultMoreAppsList ];
+    let modalTags = [];
     let dragSrcEl = null;
+
+    function getItemTags(item) {
+      let list = [];
+      if (Array.isArray(item.tags)) {
+        list = item.tags.map(t => String(t).trim()).filter(Boolean);
+      } else if (typeof item.tags === 'string' && item.tags.trim()) {
+        list = item.tags.split(',').map(t => t.trim()).filter(Boolean);
+      }
+      if (item.needsVerification && !list.some(t => t.toLowerCase().includes('verify'))) {
+        list.push('VERIFY NEEDED');
+      }
+      return list;
+    }
 
     function ensureArray(val, fallback) {
       if (!val) return [ ...fallback ];
-      if (Array.isArray(val)) {
-        return val.length > 0 ? val : [ ...fallback ];
-      }
+      if (Array.isArray(val)) return val.length > 0 ? val : [ ...fallback ];
       if (typeof val === 'object') {
         const vals = Object.values(val);
         return vals.length > 0 ? vals : [ ...fallback ];
@@ -1672,97 +1681,36 @@
       return [ ...fallback ];
     }
 
-    // Load and Sync Site Configuration from Firebase
     function initSiteConfig() {
-      // Immediate default initialization so list renders instantly
-      adminPortals = [ ...defaultPortalsList ];
-      adminMoreApps = [ ...defaultMoreAppsList ];
       renderPortalManager();
-
-      if (typeof db !== 'undefined') {
-        db.ref('siteConfig').on('value', (snapshot) => {
-          const data = snapshot.val();
-          if (data) {
-            adminPortals = ensureArray(data.portals, defaultPortalsList);
-            adminMoreApps = ensureArray(data.moreApps, defaultMoreAppsList);
-          } else {
-            adminPortals = [ ...defaultPortalsList ];
-            adminMoreApps = [ ...defaultMoreAppsList ];
-            publishSiteConfig();
-          }
-          renderPortalManager();
-        });
-      }
-    }
-
-    // Auto Login Check
-    (function() {
-      if (localStorage.getItem(LS_KEY) === 'true') {
-        showAdmin();
-      }
-    })();
-
-    async function changeAdminPassword(event) {
-      if (event) event.preventDefault();
-
-      const currentPass = document.getElementById('sec-current-pass').value.trim();
-      const newPass = document.getElementById('sec-new-pass').value.trim();
-      const confirmPass = document.getElementById('sec-confirm-pass').value.trim();
-      const msgEl = document.getElementById('sec-msg');
-
-      msgEl.style.color = '#ff4757';
-
-      if (!currentPass || !newPass || !confirmPass) {
-        msgEl.textContent = 'Please fill in all passphrase fields.';
-        return;
-      }
-
-      if (newPass !== confirmPass) {
-        msgEl.textContent = 'New passphrase and confirmation do not match.';
-        return;
-      }
-
-      if (newPass.length < 4) {
-        msgEl.textContent = 'New passphrase must be at least 4 characters long.';
-        return;
-      }
-
-      try {
-        const currentHash = await hashPassphrase(currentPass);
-        const snap = await db.ref('adminConfig/passphraseHash').once('value');
-        const storedHash = snap.val() || DEFAULT_PASSPHRASE_HASH;
-
-        if (currentHash !== storedHash) {
-          msgEl.textContent = 'Incorrect current passphrase. Access denied.';
-          return;
+      db.ref('siteConfig').on('value', (snapshot) => {
+        const data = snapshot.val();
+        if (data) {
+          adminPortals = ensureArray(data.portals, defaultPortalsList);
+          adminMoreApps = ensureArray(data.moreApps, defaultMoreAppsList);
+        } else {
+          adminPortals = [ ...defaultPortalsList ];
+          adminMoreApps = [ ...defaultMoreAppsList ];
+          publishSiteConfig();
         }
-
-        const newHash = await hashPassphrase(newPass);
-        await db.ref('adminConfig/passphraseHash').set(newHash);
-
-        msgEl.style.color = '#22c55e';
-        msgEl.textContent = '✅ Success! Admin passphrase updated securely in Firebase!';
-
-        document.getElementById('sec-current-pass').value = '';
-        document.getElementById('sec-new-pass').value = '';
-        document.getElementById('sec-confirm-pass').value = '';
-      } catch(e) {
-        msgEl.textContent = 'Error updating passphrase: ' + e.message;
-      }
+        renderPortalManager();
+      });
     }
 
     function showAdmin() {
       document.getElementById('auth-screen').style.display = 'none';
       document.body.style.alignItems = 'flex-start';
-      const adminScreen = document.getElementById('admin-screen');
-      adminScreen.style.display = 'flex';
-      loadDashboard();
-      initSiteConfig();
-      
-      // Real-time listeners on specific nodes (avoids root permission issues)
-      db.ref('analytics').on('value', () => loadDashboard());
-      db.ref('visitors').on('value', () => loadDashboard());
-      db.ref('referrals').on('value', () => loadDashboard());
+      document.getElementById('admin-screen').style.display = 'flex';
+
+      if (!listenersAttached) {
+        listenersAttached = true;
+        initSiteConfig();
+        db.ref('analytics').on('value', () => loadDashboard());
+        db.ref('visitors').on('value', () => loadDashboard());
+        db.ref('referrals').on('value', () => loadDashboard());
+      } else {
+        loadDashboard();
+      }
     }
 
     function switchNavTab(tabName) {
@@ -1776,11 +1724,11 @@
 
       const pageTitleEl = document.getElementById('current-page-title');
       if (pageTitleEl) {
-        if (tabName === 'analysis') pageTitleEl.innerHTML = '📊 Analytics & Click Intelligence';
-        if (tabName === 'manage') pageTitleEl.innerHTML = '⚙️ Portal & Website Manager';
-        if (tabName === 'users') pageTitleEl.innerHTML = '👥 Secret Visitor Footprints & Users';
-        if (tabName === 'referrals') pageTitleEl.innerHTML = '🔗 Custom Referral Links & Campaign Intelligence';
-        if (tabName === 'security') pageTitleEl.innerHTML = '🔐 Security & Passphrase Management';
+        if (tabName === 'analysis') pageTitleEl.textContent = 'Analytics & Click Intelligence';
+        if (tabName === 'manage') pageTitleEl.textContent = 'Portal & Custom Tag Manager';
+        if (tabName === 'users') pageTitleEl.textContent = 'Secret Visitor Footprints & Users';
+        if (tabName === 'referrals') pageTitleEl.textContent = 'Custom Referral Links & Campaigns';
+        if (tabName === 'security') pageTitleEl.textContent = 'Google OAuth Security Status';
       }
 
       closeMobileSidebar();
@@ -1800,23 +1748,10 @@
       if (backdrop) backdrop.classList.remove('active');
     }
 
-    function logout() {
-      localStorage.removeItem(LS_KEY);
-      document.getElementById('admin-screen').style.display = 'none';
-      document.body.style.alignItems = 'center';
-      document.getElementById('auth-screen').style.display = 'flex';
-      document.getElementById('pw-input').value = '';
-      document.getElementById('error-msg').textContent = '';
-    }
-
-    function toggleVisibility() {
-      const input = document.getElementById('pw-input');
-      input.type = input.type === 'password' ? 'text' : 'password';
-    }
-
     function formatDate(isoStr) {
       if (!isoStr) return 'N/A';
       const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return 'N/A';
       return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     }
 
@@ -1824,54 +1759,35 @@
 
     function switchPortalTab(tab) {
       activePortalTab = tab;
-      const tabAll = document.getElementById('tab-all');
-      const tabMain = document.getElementById('tab-main');
-      const tabSub = document.getElementById('tab-sub');
-
-      if (tabAll) tabAll.classList.toggle('active', tab === 'all');
-      if (tabMain) tabMain.classList.toggle('active', tab === 'main');
-      if (tabSub) tabSub.classList.toggle('active', tab === 'sub');
-
-      const allContainer = document.getElementById('manager-list-all');
-      const mainContainer = document.getElementById('manager-list-main');
-      const subContainer = document.getElementById('manager-list-sub');
-
-      if (allContainer) allContainer.style.display = tab === 'all' ? 'flex' : 'none';
-      if (mainContainer) mainContainer.style.display = tab === 'main' ? 'flex' : 'none';
-      if (subContainer) subContainer.style.display = tab === 'sub' ? 'flex' : 'none';
+      ['all', 'main', 'sub'].forEach(t => {
+        const btn = document.getElementById('tab-' + t);
+        const list = document.getElementById('manager-list-' + t);
+        if (btn) btn.classList.toggle('active', t === tab);
+        if (list) list.style.display = t === tab ? 'flex' : 'none';
+      });
     }
 
     function renderPortalManager() {
-      const countAllEl = document.getElementById('count-all-portals');
-      const countMainEl = document.getElementById('count-main-portals');
-      const countSubEl = document.getElementById('count-sub-apps');
-
       const allList = [
         ...adminPortals.map((p, idx) => ({ ...p, _type: 'main', _idx: idx })),
         ...adminMoreApps.map((a, idx) => ({ ...a, _type: 'sub', _idx: idx }))
       ];
 
-      if (countAllEl) countAllEl.textContent = allList.length;
-      if (countMainEl) countMainEl.textContent = adminPortals.length;
-      if (countSubEl) countSubEl.textContent = adminMoreApps.length;
+      document.getElementById('count-all-portals').textContent = allList.length;
+      document.getElementById('count-main-portals').textContent = adminPortals.length;
+      document.getElementById('count-sub-apps').textContent = adminMoreApps.length;
 
-      const allContainer = document.getElementById('manager-list-all');
-      const mainContainer = document.getElementById('manager-list-main');
-      const subContainer = document.getElementById('manager-list-sub');
-
-      if (allContainer) renderManagerList('all', allList, allContainer);
-      if (mainContainer) renderManagerList('main', adminPortals.map((p, idx) => ({ ...p, _type: 'main', _idx: idx })), mainContainer);
-      if (subContainer) renderManagerList('sub', adminMoreApps.map((a, idx) => ({ ...a, _type: 'sub', _idx: idx })), subContainer);
+      renderManagerList('all', allList, document.getElementById('manager-list-all'));
+      renderManagerList('main', adminPortals.map((p, idx) => ({ ...p, _type: 'main', _idx: idx })), document.getElementById('manager-list-main'));
+      renderManagerList('sub', adminMoreApps.map((a, idx) => ({ ...a, _type: 'sub', _idx: idx })), document.getElementById('manager-list-sub'));
     }
 
-    function toggleThreeDotsMenu(e, type, idx) {
+    function toggleThreeDotsMenu(e, domId) {
       if (e) e.stopPropagation();
-      const targetWrapper = document.getElementById(`three-dots-${type}-${idx}`);
-
+      const targetWrapper = document.getElementById(domId);
       document.querySelectorAll('.three-dots-wrapper').forEach(el => {
         if (el !== targetWrapper) el.classList.remove('active');
       });
-
       if (targetWrapper) targetWrapper.classList.toggle('active');
     }
 
@@ -1882,76 +1798,68 @@
     function switchItemSection(type, index) {
       const srcList = type === 'main' ? adminPortals : adminMoreApps;
       const targetList = type === 'main' ? adminMoreApps : adminPortals;
-
       if (srcList[index]) {
         const [item] = srcList.splice(index, 1);
-        if (type === 'main') {
-          delete item.needsVerification;
-        }
         targetList.push(item);
         renderPortalManager();
-        publishSiteConfig(true);
+        publishSiteConfig();
       }
     }
 
-    function renderManagerList(type, list, container) {
+    function renderManagerList(viewType, list, container) {
+      if (!container) return;
       if (list.length === 0) {
-        container.innerHTML = '<div style="color:var(--text-muted); padding:24px; text-align:center; font-size:0.88rem;">No portals added in this section yet. Click "+ Add" above.</div>';
+        container.innerHTML = '<div style="color:var(--text-muted); padding:24px; text-align:center; font-size:0.88rem;">No websites in this section yet. Click "+ Add" above.</div>';
         return;
       }
 
-      const svgGrip = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="5" r="1" fill="currentColor"></circle><circle cx="9" cy="12" r="1" fill="currentColor"></circle><circle cx="9" cy="19" r="1" fill="currentColor"></circle><circle cx="15" cy="5" r="1" fill="currentColor"></circle><circle cx="15" cy="12" r="1" fill="currentColor"></circle><circle cx="15" cy="19" r="1" fill="currentColor"></circle></svg>`;
-      const svgUp = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>`;
-      const svgDown = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>`;
-      const svgEdit = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>`;
-      const svgSwap = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 8 16 13"></polyline><line x1="21" y1="8" x2="9" y2="8"></line><polyline points="8 21 3 16 8 11"></polyline><line x1="3" y1="16" x2="15" y2="16"></line></svg>`;
-      const svgTrash = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>`;
-      const svgDots = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1.5" fill="currentColor"></circle><circle cx="12" cy="5" r="1.5" fill="currentColor"></circle><circle cx="12" cy="19" r="1.5" fill="currentColor"></circle></svg>`;
+      const svgGrip = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="5" r="1" fill="currentColor"></circle><circle cx="9" cy="12" r="1" fill="currentColor"></circle><circle cx="9" cy="19" r="1" fill="currentColor"></circle><circle cx="15" cy="5" r="1" fill="currentColor"></circle><circle cx="15" cy="12" r="1" fill="currentColor"></circle><circle cx="15" cy="19" r="1" fill="currentColor"></circle></svg>`;
+      const svgUp = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"></polyline></svg>`;
+      const svgDown = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>`;
+      const svgDots = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1.5" fill="currentColor"></circle><circle cx="12" cy="5" r="1.5" fill="currentColor"></circle><circle cx="12" cy="19" r="1.5" fill="currentColor"></circle></svg>`;
 
       container.innerHTML = list.map((item) => {
-        const itemType = item._type || type;
+        const itemType = item._type || viewType;
         const itemIdx = item._idx !== undefined ? item._idx : 0;
+        const uniqueMenuId = `dots-${viewType}-${itemType}-${itemIdx}`;
 
         const sectionBadge = itemType === 'main'
-          ? `<span class="badge-pill badge-main"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg> Main Grid</span>`
-          : `<span class="badge-pill badge-sub"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg> Dropdown Menu</span>`;
+          ? `<span class="badge-pill badge-main">Main Grid</span>`
+          : `<span class="badge-pill badge-sub">Dropdown Menu</span>`;
 
-        const verifyBadge = item.needsVerification
-          ? `<span class="badge-pill badge-verify"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg> Verify Required</span>`
-          : '';
+        const tags = getItemTags(item);
+        const tagsBadgesHTML = tags.map(t => `<span class="badge-pill badge-custom-tag">${escapeHTML(t)}</span>`).join('');
 
         const maxLen = itemType === 'main' ? adminPortals.length : adminMoreApps.length;
+        const fallbackLogo = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(item.domain || '')}&sz=128`;
 
         return `
           <div class="portal-drag-item" draggable="true" data-type="${itemType}" data-index="${itemIdx}"
                ondragstart="handleDragStart(event)" ondragover="handleDragOver(event)"
                ondrop="handleDrop(event)" ondragend="handleDragEnd(event)">
             <div class="drag-handle" title="Drag to reorder">${svgGrip}</div>
-            <img src="${item.logo}" class="portal-thumb" alt="${item.name}" onerror="this.src='https://www.google.com/s2/favicons?domain=${item.domain}&sz=128'">
-            
+            <img src="${escapeHTML(item.logo || fallbackLogo)}" class="portal-thumb" alt="${escapeHTML(item.name)}" onerror="this.onerror=null;this.src='${fallbackLogo}';">
+
             <div class="portal-item-details">
               <div class="portal-item-name">
-                <span class="item-title">${item.name}</span>
+                <span>${escapeHTML(item.name)}</span>
                 ${sectionBadge}
-                ${verifyBadge}
+                ${tagsBadgesHTML}
               </div>
-              <div class="portal-item-domain">${item.domain} — <a href="${item.url}" target="_blank" class="domain-link" onclick="event.stopPropagation();">${item.url}</a></div>
+              <div class="portal-item-domain">${escapeHTML(item.domain)} — <a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer" class="domain-link" onclick="event.stopPropagation();">${escapeHTML(item.url)}</a></div>
             </div>
 
-            <!-- Action Controls Group -->
             <div class="portal-item-actions" onclick="event.stopPropagation();">
+              <button class="btn-icon" title="Edit Portal & Tags" onclick="openPortalModal('edit', '${itemType}', ${itemIdx})">✎</button>
               <button class="btn-icon" title="Move Up" onclick="movePortalItem('${itemType}', ${itemIdx}, -1)" ${itemIdx === 0 ? 'disabled style="opacity:0.25; cursor:default;"' : ''}>${svgUp}</button>
               <button class="btn-icon" title="Move Down" onclick="movePortalItem('${itemType}', ${itemIdx}, 1)" ${itemIdx === maxLen - 1 ? 'disabled style="opacity:0.25; cursor:default;"' : ''}>${svgDown}</button>
-              
-              <!-- Three Dots Popover -->
-              <div class="three-dots-wrapper" id="three-dots-${itemType}-${itemIdx}">
-                <button class="three-dots-btn" title="More Options" onclick="toggleThreeDotsMenu(event, '${itemType}', ${itemIdx})">${svgDots}</button>
+
+              <div class="three-dots-wrapper" id="${uniqueMenuId}">
+                <button class="three-dots-btn" title="More Options" onclick="toggleThreeDotsMenu(event, '${uniqueMenuId}')">${svgDots}</button>
                 <div class="three-dots-menu">
-                  <button class="three-dots-option" onclick="toggleThreeDotsMenu(null); openPortalModal('edit', '${itemType}', ${itemIdx});">${svgEdit} Edit Details</button>
-                  <button class="three-dots-option" onclick="toggleThreeDotsMenu(null); switchItemSection('${itemType}', ${itemIdx});">${svgSwap} Move to ${itemType === 'main' ? 'Dropdown Menu' : 'Main Grid'}</button>
-                  <button class="three-dots-option" onclick="toggleThreeDotsMenu(null); movePortalItem('${itemType}', ${itemIdx}, -1);" ${itemIdx === 0 ? 'disabled style="opacity:0.3; cursor:default;"' : ''}>${svgUp} Move Up</button>
-                  <button class="three-dots-option" onclick="toggleThreeDotsMenu(null); movePortalItem('${itemType}', ${itemIdx}, 1);" ${itemIdx === maxLen - 1 ? 'disabled style="opacity:0.3; cursor:default;"' : ''}>${svgDown} Move Down</button>
-                  <button class="three-dots-option delete-opt" onclick="toggleThreeDotsMenu(null); deletePortalItem('${itemType}', ${itemIdx});">${svgTrash} Delete Website</button>
+                  <button class="three-dots-option" onclick="openPortalModal('edit', '${itemType}', ${itemIdx})">Edit Details & Tags</button>
+                  <button class="three-dots-option" onclick="switchItemSection('${itemType}', ${itemIdx})">Move to ${itemType === 'main' ? 'Dropdown Menu' : 'Main Grid'}</button>
+                  <button class="three-dots-option delete-opt" onclick="deletePortalItem('${itemType}', ${itemIdx})">Delete Website</button>
                 </div>
               </div>
             </div>
@@ -1963,7 +1871,6 @@
     function handleDragStart(e) {
       dragSrcEl = e.currentTarget.closest('.portal-drag-item');
       if (!dragSrcEl) return;
-
       e.dataTransfer.effectAllowed = 'move';
       e.dataTransfer.setData('text/plain', JSON.stringify({
         type: dragSrcEl.getAttribute('data-type'),
@@ -1975,7 +1882,6 @@
     function handleDragOver(e) {
       if (e.preventDefault) e.preventDefault();
       e.dataTransfer.dropEffect = 'move';
-      
       const targetItem = e.currentTarget.closest('.portal-drag-item');
       if (targetItem) {
         document.querySelectorAll('.portal-drag-item').forEach(el => el.classList.remove('drag-over'));
@@ -1989,7 +1895,6 @@
       if (e.stopPropagation) e.stopPropagation();
 
       document.querySelectorAll('.portal-drag-item').forEach(el => el.classList.remove('drag-over', 'dragging'));
-
       const dropTarget = e.currentTarget.closest('.portal-drag-item');
       if (!dropTarget || !dragSrcEl) return false;
 
@@ -2002,23 +1907,20 @@
         const list = srcType === 'main' ? adminPortals : adminMoreApps;
         const [movedItem] = list.splice(srcIdx, 1);
         list.splice(targetIdx, 0, movedItem);
-
         renderPortalManager();
         publishSiteConfig();
       } else if (srcType !== targetType) {
         const srcList = srcType === 'main' ? adminPortals : adminMoreApps;
         const targetList = targetType === 'main' ? adminPortals : adminMoreApps;
-
         const [movedItem] = srcList.splice(srcIdx, 1);
         targetList.splice(targetIdx, 0, movedItem);
-
         renderPortalManager();
         publishSiteConfig();
       }
       return false;
     }
 
-    function handleDragEnd(e) {
+    function handleDragEnd() {
       document.querySelectorAll('.portal-drag-item').forEach(el => el.classList.remove('dragging', 'drag-over'));
     }
 
@@ -2029,7 +1931,6 @@
         const temp = list[index];
         list[index] = list[targetIndex];
         list[targetIndex] = temp;
-        
         renderPortalManager();
         publishSiteConfig();
       }
@@ -2038,48 +1939,85 @@
     function deletePortalItem(type, index) {
       const list = type === 'main' ? adminPortals : adminMoreApps;
       const itemName = list[index] ? list[index].name : 'Portal';
-      if (confirm(`Are you sure you want to delete "${itemName}"?`)) {
+      if (confirm(`Delete "${itemName}"?`)) {
         list.splice(index, 1);
         renderPortalManager();
         publishSiteConfig();
       }
     }
 
-    // Modal Control Functions
+    // Custom Compact Tags Editor Logic
+    function renderModalTagChips() {
+      const container = document.getElementById('modal-tags-chips');
+      if (!container) return;
+      container.innerHTML = modalTags.map((tag, i) => `
+        <span class="tag-chip-edit">
+          ${escapeHTML(tag)}
+          <button type="button" onclick="removeModalTag(${i})" title="Remove tag">×</button>
+        </span>
+      `).join('');
+    }
+
+    function addModalTag(rawText) {
+      const cleaned = String(rawText || '').trim().toUpperCase();
+      if (!cleaned) return;
+      if (!modalTags.includes(cleaned)) {
+        modalTags.push(cleaned);
+        renderModalTagChips();
+      }
+      const input = document.getElementById('portal-tag-input');
+      if (input) input.value = '';
+    }
+
+    function removeModalTag(idx) {
+      modalTags.splice(idx, 1);
+      renderModalTagChips();
+    }
+
+    function clearModalTags() {
+      modalTags = [];
+      renderModalTagChips();
+    }
+
+    function handleTagInputKey(e) {
+      if (e.key === 'Enter' || e.key === ',') {
+        e.preventDefault();
+        addModalTag(e.target.value.replace(/,/g, ''));
+      } else if (e.key === 'Backspace' && !e.target.value && modalTags.length > 0) {
+        modalTags.pop();
+        renderModalTagChips();
+      }
+    }
+
     function openPortalModal(mode, type, index = -1) {
       document.getElementById('edit-portal-mode').value = mode;
       document.getElementById('edit-portal-type').value = type;
       document.getElementById('edit-portal-index').value = index;
-
       document.getElementById('portal-form-type').value = type;
-      
+      document.getElementById('portal-tag-input').value = '';
+
       const titleEl = document.getElementById('modal-title');
 
       if (mode === 'add') {
-        titleEl.textContent = type === 'main' ? '➕ Add New Main Portal' : '➕ Add New Dropdown Sub-App';
+        titleEl.textContent = type === 'main' ? 'Add New Main Portal' : 'Add New Dropdown Sub-App';
         document.getElementById('portal-form-name').value = '';
         document.getElementById('portal-form-domain').value = '';
         document.getElementById('portal-form-url').value = '';
         document.getElementById('portal-form-logo').value = '';
-        document.getElementById('portal-form-verify').checked = false;
+        modalTags = [];
       } else {
         const list = type === 'main' ? adminPortals : adminMoreApps;
-        const item = list[index];
-        titleEl.textContent = `✏️ Edit "${item.name}"`;
+        const item = list[index] || {};
+        titleEl.textContent = `Edit "${item.name || 'Website'}"`;
         document.getElementById('portal-form-name').value = item.name || '';
         document.getElementById('portal-form-domain').value = item.domain || '';
         document.getElementById('portal-form-url').value = item.url || '';
         document.getElementById('portal-form-logo').value = item.logo || '';
-        document.getElementById('portal-form-verify').checked = !!item.needsVerification;
+        modalTags = getItemTags(item);
       }
 
-      toggleVerifyCheckboxVisibility();
+      renderModalTagChips();
       document.getElementById('portal-modal').classList.add('active');
-    }
-
-    function toggleVerifyCheckboxVisibility() {
-      const selectedType = document.getElementById('portal-form-type').value;
-      document.getElementById('verify-checkbox-group').style.display = selectedType === 'main' ? 'flex' : 'none';
     }
 
     function closePortalModal() {
@@ -2087,6 +2025,10 @@
     }
 
     function savePortalFromModal() {
+      // Commit any uncommitted text left inside the tag input field
+      const pendingTag = document.getElementById('portal-tag-input').value.trim();
+      if (pendingTag) addModalTag(pendingTag);
+
       const mode = document.getElementById('edit-portal-mode').value;
       const originalType = document.getElementById('edit-portal-type').value;
       const index = parseInt(document.getElementById('edit-portal-index').value, 10);
@@ -2096,7 +2038,6 @@
       let domain = document.getElementById('portal-form-domain').value.trim();
       const url = document.getElementById('portal-form-url').value.trim();
       let logo = document.getElementById('portal-form-logo').value.trim();
-      const needsVerification = document.getElementById('portal-form-verify').checked;
 
       if (!name || !url) {
         alert('Please fill in both Platform Name and Website Link (URL).');
@@ -2115,18 +2056,19 @@
         logo = `https://www.google.com/s2/favicons?domain=${domain}&sz=128`;
       }
 
-      const portalObj = { name, domain, url, logo };
-      if (targetType === 'main' && needsVerification) {
-        portalObj.needsVerification = true;
-      }
+      const portalObj = {
+        name,
+        domain,
+        url,
+        logo,
+        tags: [ ...modalTags ]
+      };
 
-      // If mode is edit and targetType changed, remove from old list
       if (mode === 'edit' && index >= 0) {
         const oldList = originalType === 'main' ? adminPortals : adminMoreApps;
         oldList.splice(index, 1);
       }
 
-      // Add to target list
       const targetList = targetType === 'main' ? adminPortals : adminMoreApps;
       if (mode === 'edit' && originalType === targetType && index >= 0) {
         targetList.splice(index, 0, portalObj);
@@ -2134,23 +2076,23 @@
         targetList.push(portalObj);
       }
 
-      switchPortalTab(targetType);
       closePortalModal();
+      renderPortalManager();
       publishSiteConfig(true);
     }
 
     function publishSiteConfig(showNotification = false) {
-      if (typeof db !== 'undefined') {
-        db.ref('siteConfig').set({
-          portals: adminPortals,
-          moreApps: adminMoreApps,
-          lastUpdated: new Date().toISOString()
-        }).then(() => {
-          if (showNotification) {
-            alert('✅ Success! Website portal layout & links published live!');
-          }
-        });
-      }
+      db.ref('siteConfig').set({
+        portals: adminPortals,
+        moreApps: adminMoreApps,
+        lastUpdated: new Date().toISOString()
+      }).then(() => {
+        if (showNotification) {
+          alert('Published live! Website portals & tags updated.');
+        }
+      }).catch(err => {
+        alert('Error saving config (Verify Google Auth & Firebase Rules): ' + err.message);
+      });
     }
 
     function updateRefPreview() {
@@ -2167,10 +2109,8 @@
       const slugInput = document.getElementById('ref-slug-input');
       const noteInput = document.getElementById('ref-note-input');
 
-      const rawSlug = (slugInput ? slugInput.value : '').trim().toLowerCase();
-      const cleanSlug = rawSlug.replace(/[^a-z0-9_-]/g, '');
+      const cleanSlug = (slugInput ? slugInput.value : '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
       const note = (noteInput ? noteInput.value : '').trim();
-
       if (!cleanSlug) return;
 
       const now = new Date().toISOString();
@@ -2183,13 +2123,12 @@
         if (slugInput) slugInput.value = '';
         if (noteInput) noteInput.value = '';
         updateRefPreview();
-        loadDashboard();
       });
     }
 
     function deleteReferral(slug) {
       if (confirm(`Delete tracking for referral link "${slug}"?`)) {
-        db.ref('referrals/' + slug).remove().then(() => loadDashboard());
+        db.ref('referrals/' + slug).remove();
       }
     }
 
@@ -2197,14 +2136,6 @@
       const url = `https://deadpool-blacksite.vercel.app/?ref=${slug}`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(url).then(() => alert(`Copied: ${url}`));
-      } else {
-        const ta = document.createElement('textarea');
-        ta.value = url;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        alert(`Copied: ${url}`);
       }
     }
 
@@ -2212,9 +2143,8 @@
       const container = document.getElementById('referrals-campaigns-container');
       if (!container) return;
 
-      referralsObj = referralsObj || {};
+      referralsObj = { ...(referralsObj || {}) };
 
-      // Auto-include default campaign items for /share and /s
       if (!referralsObj.share) {
         const shareVisits = (analyticsObj && analyticsObj.shareLinkVisits) || 0;
         referralsObj.share = {
@@ -2242,13 +2172,14 @@
       refList.sort((a, b) => new Date(b.lastActive || b.createdAt || 0) - new Date(a.lastActive || a.createdAt || 0));
 
       container.innerHTML = refList.map(ref => {
-        const url = `https://deadpool-blacksite.vercel.app/?ref=${ref.slug}`;
+        const safeSlug = escapeHTML(ref.slug);
+        const url = `https://deadpool-blacksite.vercel.app/?ref=${safeSlug}`;
         const pClicks = ref.platformClicks || {};
         const pEntries = Object.entries(pClicks).sort((a, b) => b[1] - a[1]);
-        const topPlatform = pEntries.length > 0 ? `${pEntries[0][0].replace(/_/g, '.')} (${pEntries[0][1]})` : 'None';
+        const topPlatform = pEntries.length > 0 ? `${escapeHTML(pEntries[0][0].replace(/_/g, '.'))} (${pEntries[0][1]})` : 'None';
 
         let breakDownHTML = pEntries.map(([pName, pCount]) => `
-          <div class="detail-chip">${pName.replace(/_/g, '.')} : <strong>${pCount} clicks</strong></div>
+          <div class="detail-chip">${escapeHTML(pName.replace(/_/g, '.'))} : <strong>${pCount} clicks</strong></div>
         `).join('');
 
         if (!breakDownHTML) breakDownHTML = '<span style="color:var(--text-muted); font-size:0.78rem;">No clicks registered yet</span>';
@@ -2257,12 +2188,12 @@
           <div style="background:#0d0e14; border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:12px; display:flex; flex-direction:column; gap:12px;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
               <div style="display:flex; align-items:center; gap:10px;">
-                <span class="secret-id-badge" style="color:#e50914; background:rgba(229,9,20,0.1); border-color:rgba(229,9,20,0.3);">#${ref.slug}</span>
-                <strong style="color:#fff; font-size:0.95rem;">${ref.note || ref.slug}</strong>
+                <span class="secret-id-badge" style="color:#e50914; background:rgba(229,9,20,0.1); border-color:rgba(229,9,20,0.3);">#${safeSlug}</span>
+                <strong style="color:#fff; font-size:0.95rem;">${escapeHTML(ref.note || ref.slug)}</strong>
               </div>
               <div style="display:flex; gap:8px; align-items:center;">
-                <button class="expand-btn" style="border-color:#22c55e; color:#22c55e;" onclick="copyRefUrl('${ref.slug}')">📋 Copy Link</button>
-                <button class="btn-icon delete-btn" title="Delete Referral" onclick="deleteReferral('${ref.slug}')">🗑</button>
+                <button class="expand-btn" style="border-color:#22c55e; color:#22c55e;" onclick="copyRefUrl('${safeSlug}')">Copy Link</button>
+                <button class="btn-icon delete-btn" title="Delete Referral" onclick="deleteReferral('${safeSlug}')">🗑</button>
               </div>
             </div>
 
@@ -2272,19 +2203,19 @@
 
             <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap:10px;">
               <div style="background:#141620; border:1px solid rgba(255,255,255,0.05); padding:10px 12px; border-radius:8px;">
-                <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase;">👥 Visitors</div>
+                <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase;">Visitors</div>
                 <div style="font-family:'Space Grotesk',sans-serif; font-size:1.2rem; font-weight:700; color:#fff;">${ref.totalVisitors || 0}</div>
               </div>
               <div style="background:#141620; border:1px solid rgba(255,255,255,0.05); padding:10px 12px; border-radius:8px;">
-                <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase;">👁️ Visits</div>
+                <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase;">Visits</div>
                 <div style="font-family:'Space Grotesk',sans-serif; font-size:1.2rem; font-weight:700; color:#fff;">${ref.totalVisits || 0}</div>
               </div>
               <div style="background:#141620; border:1px solid rgba(255,255,255,0.05); padding:10px 12px; border-radius:8px;">
-                <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase;">🖱️ Total Clicks</div>
+                <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase;">Total Clicks</div>
                 <div style="font-family:'Space Grotesk',sans-serif; font-size:1.2rem; font-weight:700; color:#fff;">${ref.totalClicks || 0}</div>
               </div>
               <div style="background:#141620; border:1px solid rgba(255,255,255,0.05); padding:10px 12px; border-radius:8px;">
-                <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase;">🏆 Top Platform</div>
+                <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase;">Top Platform</div>
                 <div style="font-size:0.82rem; font-weight:700; color:#e50914; margin-top:4px;">${topPlatform}</div>
               </div>
             </div>
@@ -2318,12 +2249,11 @@
         const totalVisitorsCount = analytics.totalVisitors || visitorsList.length || 0;
         const totalVisitsCount = analytics.totalVisits || 0;
         const totalClicksCount = analytics.totalClicks || 0;
-        const shareLinkVisitsCount = analytics.shareLinkVisits || 0;
-        const specialLinkVisitsCount = analytics.specialLinkVisits || 0;
+        const shareLinkVisitsCount = analytics.shareLinkVisits || (referralsObj.share && referralsObj.share.totalVisits) || 0;
+        const specialLinkVisitsCount = analytics.specialLinkVisits || (referralsObj.special && referralsObj.special.totalVisits) || 0;
         const totalSharesCount = analytics.totalShares || 0;
         const shareClicksObj = analytics.shareClicks || {};
 
-        // Stat Cards Calculations
         document.getElementById('stat-visitors').textContent = totalVisitorsCount;
         document.getElementById('stat-visits').textContent = totalVisitsCount;
         document.getElementById('stat-special-visits').textContent = specialLinkVisitsCount;
@@ -2334,17 +2264,13 @@
         const waShares = shareClicksObj.whatsapp || 0;
         const copyShares = shareClicksObj.copy || 0;
         document.getElementById('stat-shares-sub').textContent = `TG: ${tgShares} | WA: ${waShares} | Copy: ${copyShares}`;
-        
-        const avgVisits = totalVisitorsCount > 0 ? (totalVisitsCount / totalVisitorsCount).toFixed(1) : '0.0';
-        document.getElementById('stat-avg-visits').textContent = avgVisits;
 
-        const avgClicks = totalVisitorsCount > 0 ? (totalClicksCount / totalVisitorsCount).toFixed(1) : '0.0';
-        document.getElementById('stat-avg-clicks').textContent = avgClicks;
+        document.getElementById('stat-avg-visits').textContent = totalVisitorsCount > 0 ? (totalVisitsCount / totalVisitorsCount).toFixed(1) : '0.0';
+        document.getElementById('stat-avg-clicks').textContent = totalVisitorsCount > 0 ? (totalClicksCount / totalVisitorsCount).toFixed(1) : '0.0';
 
         // Platform Leaderboard
         const platformClicks = analytics.platformClicks || {};
         const platformEntries = Object.entries(platformClicks).sort((a, b) => b[1] - a[1]);
-        
         const maxClicks = platformEntries.length > 0 ? Math.max(...platformEntries.map(e => e[1])) : 1;
         const leaderboardEl = document.getElementById('platform-leaderboard');
 
@@ -2352,7 +2278,7 @@
           leaderboardEl.innerHTML = '<div style="color:var(--text-muted); font-size:0.88rem; padding:10px 0;">No platform clicks recorded yet.</div>';
         } else {
           leaderboardEl.innerHTML = platformEntries.map(([name, count]) => {
-            const rawName = name.replace(/_/g, '.');
+            const rawName = escapeHTML(name.replace(/_/g, '.'));
             const pct = Math.round((count / maxClicks) * 100);
             return `
               <div class="platform-item">
@@ -2368,29 +2294,27 @@
 
         // Visitor Analysis Table
         const tableBody = document.getElementById('visitor-table-body');
-        
         if (visitorsList.length === 0) {
           tableBody.innerHTML = '<tr><td colspan="7" style="color:var(--text-muted); text-align:center; padding:20px;">No visitors tracked yet.</td></tr>';
         } else {
-          visitorsList.sort((a, b) => new Date(b.lastSeen) - new Date(a.lastSeen));
+          visitorsList.sort((a, b) => new Date(b.lastSeen || 0) - new Date(a.lastSeen || 0));
 
-          let tableHTML = '';
-          visitorsList.forEach((v, index) => {
+          tableBody.innerHTML = visitorsList.map((v, index) => {
             const platformClicksObj = v.platformClicks || {};
             const pEntries = Object.entries(platformClicksObj).sort((a, b) => b[1] - a[1]);
-            const topPlatform = pEntries.length > 0 ? `${pEntries[0][0].replace(/_/g, '.')} (${pEntries[0][1]})` : 'None';
+            const topPlatform = pEntries.length > 0 ? `${escapeHTML(pEntries[0][0].replace(/_/g, '.'))} (${pEntries[0][1]})` : 'None';
 
             let breakDownChips = pEntries.map(([pName, pCount]) => `
-              <div class="detail-chip">${pName.replace(/_/g, '.')}: <strong>${pCount} clicks</strong></div>
+              <div class="detail-chip">${escapeHTML(pName.replace(/_/g, '.'))}: <strong>${pCount} clicks</strong></div>
             `).join('');
 
             if (!breakDownChips) breakDownChips = '<div style="color:var(--text-muted); font-size:0.8rem;">No clicks registered for this visitor yet.</div>';
 
-            const refSourceBadgeHTML = v.refSource ? `<span class="special-badge" style="color:#60a5fa; background:rgba(96,165,250,0.1); border-color:rgba(96,165,250,0.3);">#${v.refSource}</span>` : '';
+            const refSourceBadgeHTML = v.refSource ? `<span class="special-badge" style="color:#60a5fa; background:rgba(96,165,250,0.1); border-color:rgba(96,165,250,0.3);">#${escapeHTML(v.refSource)}</span>` : '';
 
-            tableHTML += `
+            return `
               <tr>
-                <td><span class="secret-id-badge">${v.secretId || 'N/A'}</span>${refSourceBadgeHTML}</td>
+                <td><span class="secret-id-badge">${escapeHTML(v.secretId || 'N/A')}</span>${refSourceBadgeHTML}</td>
                 <td>${formatDate(v.firstSeen)}</td>
                 <td>${formatDate(v.lastSeen)}</td>
                 <td><strong>${v.visitCount || 1}</strong></td>
@@ -2400,21 +2324,18 @@
               </tr>
               <tr id="details-row-${index}" class="visitor-details-row">
                 <td colspan="7">
-                  <div class="details-box">
-                    ${breakDownChips}
-                  </div>
+                  <div class="details-box">${breakDownChips}</div>
                 </td>
               </tr>
             `;
-          });
-          tableBody.innerHTML = tableHTML;
+          }).join('');
         }
       });
     }
 
     function toggleDetails(index) {
       const row = document.getElementById(`details-row-${index}`);
-      row.classList.toggle('active');
+      if (row) row.classList.toggle('active');
     }
   </script>
 </body>
